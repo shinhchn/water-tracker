@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 아이콘은 임시(안드로이드 기본). B가 앱 아이콘 정하면 교체 -->
+<menu xmlns:android="http://schemas.android.com/apk/res/android">
+    <item
+        android:id="@+id/navHome"
+        android:icon="@android:drawable/ic_menu_today"
+        android:title="@string/tab_home" />
+    <item
+        android:id="@+id/navStats"
+        android:icon="@android:drawable/ic_menu_sort_by_size"
+        android:title="@string/tab_stats" />
+    <item
+        android:id="@+id/navSettings"
+        android:icon="@android:drawable/ic_menu_preferences"
+        android:title="@string/tab_settings" />
+</menu>

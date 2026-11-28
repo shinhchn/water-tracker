@@ -1,0 +1,5 @@
+<resources>
+    <style name="Base.Theme.WaterTracker" parent="Theme.Material3.DayNight.NoActionBar" />
+
+    <style name="Theme.WaterTracker" parent="Base.Theme.WaterTracker" />
+</resources>
