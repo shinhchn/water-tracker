@@ -10,6 +10,9 @@ interface WaterDao {
     @Insert
     suspend fun insert(record: WaterRecord): Long
 
+    @Insert
+    suspend fun insertAll(records: List<WaterRecord>)
+
     @Delete
     suspend fun delete(record: WaterRecord)
 
@@ -28,4 +31,7 @@ interface WaterDao {
             "WHERE date BETWEEN :from AND :to GROUP BY date ORDER BY date"
     )
     suspend fun dailyTotals(from: String, to: String): List<DailyTotal>
+
+    @Query("DELETE FROM water_record")
+    suspend fun deleteAll()
 }
