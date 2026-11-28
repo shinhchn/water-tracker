@@ -1,6 +1,7 @@
 package com.team8.watertracker.data
 
 import android.content.Context
+import androidx.room.withTransaction
 import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.LocalTime
@@ -38,6 +39,12 @@ class WaterRepository(context: Context) {
         val last = waterDao.lastOn(today()) ?: return false
         waterDao.delete(last)
         return true
+    }
+
+    /** 디버그용: 물 기록을 전부 지우고 가짜 기록 30일치로 바꿈 */
+    suspend fun replaceWithFakeData() = db.withTransaction {
+        waterDao.deleteAll()
+        waterDao.insertAll(fakeRecords(LocalDate.now()))
     }
 
     // ---- 알림 설정 ----
