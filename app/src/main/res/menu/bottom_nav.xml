@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- 아이콘은 임시(안드로이드 기본). B가 앱 아이콘 정하면 교체 -->
+<!-- 아이콘은 임시(안드로이드 기본). 권민우가 앱 아이콘 정하면 교체 -->
 <menu xmlns:android="http://schemas.android.com/apk/res/android">
     <item
         android:id="@+id/navHome"
