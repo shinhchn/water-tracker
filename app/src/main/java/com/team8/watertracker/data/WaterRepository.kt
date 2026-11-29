@@ -9,7 +9,7 @@ import java.time.format.DateTimeFormatter
 
 /**
  * 모든 화면은 DB를 직접 만지지 말고 이 클래스 함수만 호출하세요.
- * 필요한 함수가 없으면 A(팀장)에게 요청.
+ * 필요한 함수가 없으면 신희찬(팀장)에게 요청.
  * 전부 suspend 함수 → Fragment에서는 viewLifecycleOwner.lifecycleScope.launch { ... } 안에서 호출.
  */
 class WaterRepository(context: Context) {
