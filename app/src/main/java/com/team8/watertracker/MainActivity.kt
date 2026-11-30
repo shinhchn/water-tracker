@@ -9,6 +9,7 @@ import androidx.fragment.app.Fragment
 import androidx.fragment.app.commit
 import androidx.lifecycle.lifecycleScope
 import com.google.android.material.bottomnavigation.BottomNavigationView
+import com.team8.watertracker.data.ProfileStore
 import com.team8.watertracker.data.WaterRepository
 import kotlinx.coroutines.launch
 
@@ -29,7 +30,11 @@ class MainActivity : AppCompatActivity() {
             true
         }
         // 화면 회전 등으로 다시 만들어질 땐 시스템이 Fragment를 복원하므로 처음에만 홈 표시
-        if (savedInstanceState == null) show(HomeFragment())
+        if (savedInstanceState == null) {
+            // 최초 실행 판별(조연수): 프로필이 없으면 설정 탭의 프로필 입력 화면부터 띄움
+            if (ProfileStore(this).hasProfile()) show(HomeFragment())
+            else bottomNav.selectedItemId = R.id.navSettings
+        }
 
         // 디버그용: 설정 탭 길게 누르기 → 가짜 기록 30일치. 최종 발표 전에 이 줄 삭제
         bottomNav.findViewById<View>(R.id.navSettings).setOnLongClickListener { askFakeData(); true }

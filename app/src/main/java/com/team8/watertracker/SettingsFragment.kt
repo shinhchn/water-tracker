@@ -1,5 +1,122 @@
 package com.team8.watertracker
 
+import android.os.Bundle
+import android.view.View
+import android.widget.Button
+import android.widget.EditText
+import android.widget.RadioButton
+import android.widget.RadioGroup
+import android.widget.TextView
+import android.widget.Toast
+import androidx.core.widget.doOnTextChanged
 import androidx.fragment.app.Fragment
+import com.google.android.material.bottomnavigation.BottomNavigationView
+import com.team8.watertracker.data.Profile
+import com.team8.watertracker.data.ProfileStore
 
-class SettingsFragment : Fragment(R.layout.fragment_settings)
+class SettingsFragment : Fragment(R.layout.fragment_settings) {
+
+    // ===== 프로필 (조연수) =====
+    private lateinit var etName: EditText
+    private lateinit var etAge: EditText
+    private lateinit var etWeight: EditText
+    private lateinit var rgGender: RadioGroup
+    private lateinit var tvGoal: TextView
+
+    override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+        super.onViewCreated(view, savedInstanceState)
+        setUpProfile(view)
+        // setUpAlarms(view)  // 반영석: 알림 설정은 여기서 함수 하나로 호출
+    }
+
+    private fun setUpProfile(view: View) {
+        etName = view.findViewById(R.id.etName)
+        etAge = view.findViewById(R.id.etAge)
+        etWeight = view.findViewById(R.id.etWeight)
+        rgGender = view.findViewById(R.id.rgGender)
+        tvGoal = view.findViewById(R.id.tvGoal)
+        val tvFirstRun = view.findViewById<TextView>(R.id.tvFirstRun)
+        val btnSave = view.findViewById<Button>(R.id.btnSaveProfile)
+
+        val store = ProfileStore(requireContext())
+        val saved = store.load()
+        var isFirstRun = saved == null
+        if (saved == null) {
+            tvFirstRun.visibility = View.VISIBLE   // 최초 실행: 안내 문구 표시
+        } else {
+            etName.setText(saved.name)
+            etAge.setText(saved.age.toString())
+            etWeight.setText(saved.weightKg.toString())
+            when (saved.gender) {
+                GENDER_MALE -> rgGender.check(R.id.rbMale)
+                GENDER_FEMALE -> rgGender.check(R.id.rbFemale)
+            }
+            showGoal(saved.weightKg)
+        }
+
+        // 체중을 입력하는 동안 목표량 미리 보여 주기
+        etWeight.doOnTextChanged { text, _, _, _ ->
+            val w = text?.toString()?.toIntOrNull()
+            if (w != null && w in WEIGHT_RANGE) showGoal(w)
+            else tvGoal.text = "체중을 입력하면 하루 권장량이 표시돼요"
+        }
+
+        btnSave.setOnClickListener {
+            val profile = readValidProfile() ?: return@setOnClickListener
+            store.save(profile)
+            tvFirstRun.visibility = View.GONE
+            showGoal(profile.weightKg)
+            Toast.makeText(
+                requireContext(),
+                "저장했어요! 하루 목표는 ${profile.goalMl}mL예요",
+                Toast.LENGTH_SHORT
+            ).show()
+            // 최초 실행에서 저장했으면 바로 홈 화면으로 이동
+            if (isFirstRun) {
+                isFirstRun = false
+                requireActivity().findViewById<BottomNavigationView>(R.id.bottomNav)
+                    .selectedItemId = R.id.navHome
+            }
+        }
+    }
+
+    /** 입력값을 검사해서 Profile로 만들기. 잘못된 칸이 있으면 에러 표시 후 null */
+    private fun readValidProfile(): Profile? {
+        val name = etName.text.toString().trim()
+        val age = etAge.text.toString().toIntOrNull()
+        val weight = etWeight.text.toString().toIntOrNull()
+        val gender = when (rgGender.checkedRadioButtonId) {
+            R.id.rbMale -> GENDER_MALE
+            R.id.rbFemale -> GENDER_FEMALE
+            else -> null
+        }
+
+        if (name.isEmpty()) {
+            etName.error = "이름을 입력하세요"; etName.requestFocus(); return null
+        }
+        if (age == null || age !in AGE_RANGE) {
+            etAge.error = "나이는 1~120 사이로 입력하세요"; etAge.requestFocus(); return null
+        }
+        if (gender == null) {
+            Toast.makeText(requireContext(), "성별을 선택하세요", Toast.LENGTH_SHORT).show(); return null
+        }
+        if (weight == null || weight !in WEIGHT_RANGE) {
+            etWeight.error = "체중은 20~200kg 사이로 입력하세요"; etWeight.requestFocus(); return null
+        }
+        return Profile(name, age, gender, weight, calcGoal(weight))
+    }
+
+    private fun showGoal(weightKg: Int) {
+        tvGoal.text = "하루 권장 ${calcGoal(weightKg)}mL"
+    }
+
+    companion object {
+        const val GENDER_MALE = "남"
+        const val GENDER_FEMALE = "여"
+        val AGE_RANGE = 1..120
+        val WEIGHT_RANGE = 20..200
+
+        /** 목표량 = 체중(kg) × 30mL */
+        fun calcGoal(weightKg: Int): Int = weightKg * 30
+    }
+}
