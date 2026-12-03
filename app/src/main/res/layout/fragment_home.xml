@@ -16,6 +16,20 @@
         android:paddingEnd="24dp"
         android:paddingBottom="28dp">
 
+        <!-- 연속 달성 배지: 0일이면 숨김 -->
+        <com.google.android.material.chip.Chip
+            android:id="@+id/chipStreak"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="start"
+            android:layout_marginBottom="8dp"
+            android:clickable="false"
+            android:textColor="@color/text_primary"
+            android:textStyle="bold"
+            android:visibility="gone"
+            app:chipBackgroundColor="@color/blue_light"
+            app:chipStrokeWidth="0dp" />
+
         <TextView
             android:id="@+id/tvGreeting"
             android:layout_width="match_parent"

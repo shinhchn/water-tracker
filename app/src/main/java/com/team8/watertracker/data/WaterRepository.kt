@@ -41,6 +41,10 @@ class WaterRepository(context: Context) {
         return true
     }
 
+    /** 지금 이어지고 있는 연속 달성 일수 (홈 🔥 배지용) */
+    suspend fun currentStreak(goalMl: Int): Int =
+        calcStreak(waterDao.dailyTotals("2000-01-01", today()), goalMl, LocalDate.now())
+
     /** 디버그용: 물 기록을 전부 지우고 가짜 기록 30일치로 바꿈 */
     suspend fun replaceWithFakeData() = db.withTransaction {
         waterDao.deleteAll()

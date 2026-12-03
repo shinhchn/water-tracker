@@ -106,8 +106,13 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
             val achieved = safeGoalMl > 0 && todayMl >= safeGoalMl
             val formattedToday = NumberFormat.getIntegerInstance(Locale.getDefault()).format(todayMl)
             val formattedGoal = NumberFormat.getIntegerInstance(Locale.getDefault()).format(safeGoalMl)
+            val streak = repository.currentStreak(safeGoalMl)
 
             view?.let { root ->
+                root.findViewById<TextView>(R.id.chipStreak).apply {
+                    visibility = if (streak > 0) View.VISIBLE else View.GONE
+                    text = getString(R.string.home_streak, streak)
+                }
                 root.findViewById<TextView>(R.id.tvGreeting).text = profile?.name
                     ?.takeIf { it.isNotBlank() }
                     ?.let { getString(R.string.home_greeting_named, it) }
