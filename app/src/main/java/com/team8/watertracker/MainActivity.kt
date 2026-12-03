@@ -1,7 +1,11 @@
 package com.team8.watertracker
 
+import android.Manifest
+import android.content.pm.PackageManager
+import android.os.Build
 import android.os.Bundle
 import android.view.View
+import androidx.activity.result.contract.ActivityResultContracts
 import android.widget.Toast
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
@@ -14,6 +18,9 @@ import com.team8.watertracker.data.WaterRepository
 import kotlinx.coroutines.launch
 
 class MainActivity : AppCompatActivity() {
+    // 거절해도 앱은 그대로 쓰고, 알림만 안 뜸
+    private val notificationPermission = registerForActivityResult(ActivityResultContracts.RequestPermission()) {}
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_main)
@@ -34,6 +41,12 @@ class MainActivity : AppCompatActivity() {
             // 최초 실행 판별(조연수): 프로필이 없으면 설정 탭의 프로필 입력 화면부터 띄움
             if (ProfileStore(this).hasProfile()) show(HomeFragment())
             else bottomNav.selectedItemId = R.id.navSettings
+
+            // 물 알림: 켜 둔 알림 예약 + Android 13 이상은 알림 권한 요청
+            lifecycleScope.launch { WaterAlarms.syncAll(applicationContext) }
+            if (Build.VERSION.SDK_INT >= 33 &&
+                checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
+            ) notificationPermission.launch(Manifest.permission.POST_NOTIFICATIONS)
         }
 
         // 디버그용: 설정 탭 길게 누르기 → 가짜 기록 30일치. 최종 발표 전에 이 줄 삭제
