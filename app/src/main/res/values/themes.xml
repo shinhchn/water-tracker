@@ -1,5 +1,12 @@
 <resources>
-    <style name="Base.Theme.WaterTracker" parent="Theme.Material3.DayNight.NoActionBar" />
+    <style name="Base.Theme.WaterTracker" parent="Theme.Material3.DayNight.NoActionBar">
+        <item name="colorPrimary">@color/blue_primary</item>
+        <item name="colorOnPrimary">@color/white</item>
+        <item name="colorSecondary">@color/blue_deep</item>
+        <item name="colorTertiary">@color/green_success</item>
+        <item name="android:colorAccent">@color/blue_primary</item>
+        <item name="colorSurface">@color/surface_soft</item>
+    </style>
 
     <style name="Theme.WaterTracker" parent="Base.Theme.WaterTracker" />
 </resources>
