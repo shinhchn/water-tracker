@@ -97,21 +97,12 @@
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
 
-            <!-- 월간 탭 영역 (달력·알림 담당자가 연결할 자리) -->
+            <!-- 월간 탭 영역: 달력은 MonthCalendar.kt가 view_month_calendar.xml로 채움 -->
             <FrameLayout
                 android:id="@+id/layoutMonthContainer"
                 android:layout_width="match_parent"
-                android:layout_height="280dp"
-                android:visibility="gone">
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_gravity="center"
-                    android:text="월간 달력이 표시될 영역입니다"
-                    android:textColor="#888888"
-                    android:textSize="14sp" />
-            </FrameLayout>
+                android:layout_height="wrap_content"
+                android:visibility="gone" />
 
             <!-- 하단 요약 수치 카드 3개 -->
             <LinearLayout
