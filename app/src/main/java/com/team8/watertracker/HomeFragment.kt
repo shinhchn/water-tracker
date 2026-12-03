@@ -3,8 +3,10 @@ package com.team8.watertracker
 import android.animation.ValueAnimator
 import android.os.Bundle
 import android.view.View
+import android.view.animation.AccelerateInterpolator
 import android.view.animation.DecelerateInterpolator
 import android.widget.EditText
+import android.widget.FrameLayout
 import android.widget.ImageView
 import android.widget.TextView
 import android.widget.Toast
@@ -17,6 +19,7 @@ import com.google.android.material.button.MaterialButton
 import com.team8.watertracker.data.Celebration
 import com.team8.watertracker.data.ProfileStore
 import com.team8.watertracker.data.WaterRepository
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import java.text.NumberFormat
 import java.time.LocalDate
@@ -80,6 +83,7 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
     override fun onDestroyView() {
         fillAnimator?.cancel()
         fillAnimator = null
+        view?.findViewById<View>(R.id.ivWateringCan)?.animate()?.cancel()
         super.onDestroyView()
     }
 
@@ -95,11 +99,54 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
                 getString(R.string.home_added, amountMl),
                 Toast.LENGTH_SHORT,
             ).show()
+            // 물뿌리개로 물 주기 → 물이 닿을 때 나무가 자람 (코루틴이라 화면을 떠나면 같이 취소됨)
+            playWatering()
+            delay(WATER_LANDS_MS)
             renderHome(animate = true)
-            // 이번 기록으로 오늘 목표를 막 채웠으면 숲에 나무 심기 축하 (듀오링고식)
+            // 이번 기록으로 오늘 목표를 막 채웠으면 숲에 나무 심기 축하 (듀오링고식). 다 자란 걸 보여 준 다음에
             if (goalMl > 0 && before < goalMl && before + amountMl >= goalMl) {
+                delay(GROW_MS)
                 showCelebration(repository.celebration(), repository.currentStreak())
             }
+        }
+    }
+
+    /** 물뿌리개: 나타남 → 기울여서 물방울 → 제자리로 돌아가며 사라짐 (약 1.2초) */
+    private fun playWatering() {
+        val root = view ?: return
+        val stage = root.findViewById<FrameLayout>(R.id.layoutTreeStage)
+        val can = root.findViewById<ImageView>(R.id.ivWateringCan)
+        val dp = resources.displayMetrics.density
+        can.animate().cancel() // 빠르게 또 누르면 처음부터
+        can.alpha = 0f
+        can.rotation = 0f
+        can.translationX = 24 * dp
+        can.visibility = View.VISIBLE
+        can.animate().alpha(1f).translationX(0f).setStartDelay(0).setDuration(200).withEndAction {
+            can.animate().rotation(TILT_DEGREES).setDuration(250).withEndAction {
+                pourDrops(stage, can, dp)
+                can.animate().rotation(0f).alpha(0f).setStartDelay(500).setDuration(300).start()
+            }.start()
+        }.start()
+    }
+
+    private fun pourDrops(stage: FrameLayout, can: ImageView, dp: Float) {
+        // 꼭지 위치(그림의 13, 41 / 100)를 기울어진 상태 그대로 계산
+        val tip = floatArrayOf(can.width * 0.13f, can.height * 0.41f)
+        can.matrix.mapPoints(tip)
+        repeat(DROP_COUNT) { i ->
+            val drop = ImageView(stage.context).apply {
+                setImageResource(R.drawable.water_drop)
+                importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
+                layoutParams = FrameLayout.LayoutParams((11 * dp).toInt(), (15 * dp).toInt())
+                x = can.left + tip[0] + ((i % 3) - 1) * 4 * dp - 5.5f * dp // 꼭지 끝에서 조금씩 흩어지게
+                y = can.top + tip[1]
+            }
+            stage.addView(drop)
+            drop.animate().translationXBy(-10 * dp).translationYBy(75 * dp).alpha(0f).setStartDelay(i * 70L).setDuration(450)
+                .setInterpolator(AccelerateInterpolator())
+                .withEndAction { stage.removeView(drop) }
+                .start()
         }
     }
 
@@ -202,5 +249,9 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
 
     private companion object {
         const val MAX_INPUT_ML = 2000
+        const val WATER_LANDS_MS = 700L // 물뿌리개가 나타나 물방울이 나무에 닿을 때까지
+        const val GROW_MS = 700L // 나무 자라는 애니메이션(650ms) 끝날 때까지
+        const val TILT_DEGREES = -45f // 반시계 방향 → 왼쪽 꼭지가 나무 쪽으로 내려감
+        const val DROP_COUNT = 6
     }
 }
