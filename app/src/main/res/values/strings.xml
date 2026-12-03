@@ -25,4 +25,5 @@
     <string name="home_added">%1$d mL 기록했어요</string>
     <string name="home_undo_done">마지막 기록을 되돌렸어요</string>
     <string name="home_nothing_to_undo">되돌릴 기록이 없어요</string>
+    <string name="home_streak">🔥 %1$d일 연속</string>
 </resources>
