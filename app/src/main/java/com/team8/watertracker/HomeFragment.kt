@@ -8,15 +8,18 @@ import android.widget.EditText
 import android.widget.ImageView
 import android.widget.TextView
 import android.widget.Toast
+import androidx.appcompat.app.AlertDialog
 import androidx.core.content.ContextCompat
 import androidx.core.widget.doAfterTextChanged
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.lifecycleScope
 import com.google.android.material.button.MaterialButton
+import com.team8.watertracker.data.Celebration
 import com.team8.watertracker.data.ProfileStore
 import com.team8.watertracker.data.WaterRepository
 import kotlinx.coroutines.launch
 import java.text.NumberFormat
+import java.time.LocalDate
 import java.util.Locale
 import kotlin.math.max
 import kotlin.math.roundToInt
@@ -82,7 +85,10 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
 
     private fun saveAmount(amountMl: Int, amountInput: EditText) {
         viewLifecycleOwner.lifecycleScope.launch {
-            WaterRepository(requireContext()).addRecord(amountMl)
+            val repository = WaterRepository(requireContext())
+            val goalMl = ProfileStore(requireContext()).load()?.goalMl ?: 0
+            val before = repository.todayTotal()
+            repository.addRecord(amountMl)
             amountInput.text?.clear()
             Toast.makeText(
                 requireContext(),
@@ -90,7 +96,34 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
                 Toast.LENGTH_SHORT,
             ).show()
             renderHome(animate = true)
+            // 이번 기록으로 오늘 목표를 막 채웠으면 숲에 나무 심기 축하 (듀오링고식)
+            if (goalMl > 0 && before < goalMl && before + amountMl >= goalMl) {
+                showCelebration(repository.celebration(), repository.currentStreak())
+            }
         }
+    }
+
+    private fun showCelebration(kind: Celebration, streak: Int) {
+        val (title, message) = when (kind) {
+            Celebration.FOREST_COMPLETE ->
+                getString(R.string.forest_complete_title) to getString(R.string.forest_complete_message, LocalDate.now().monthValue)
+            Celebration.PERFECT_WEEK -> getString(R.string.forest_week_title) to getString(R.string.forest_week_message)
+            Celebration.SMALL_FOREST -> getString(R.string.forest_small_title) to getString(R.string.forest_small_message, streak)
+            Celebration.PLANTED -> getString(R.string.forest_planted_title) to getString(R.string.forest_planted_message)
+        }
+        val density = resources.displayMetrics.density
+        AlertDialog.Builder(requireContext())
+            .setTitle(title)
+            .setMessage(message)
+            .setView(ImageView(requireContext()).apply {
+                setImageResource(R.drawable.tree_4)
+                contentDescription = getString(R.string.forest_planted_title)
+                adjustViewBounds = true
+                maxHeight = (140 * density).toInt()
+                setPadding(0, (12 * density).toInt(), 0, 0)
+            })
+            .setPositiveButton(R.string.forest_ok, null)
+            .show()
     }
 
     private fun renderHome(animate: Boolean) {
@@ -106,7 +139,7 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
             val achieved = safeGoalMl > 0 && todayMl >= safeGoalMl
             val formattedToday = NumberFormat.getIntegerInstance(Locale.getDefault()).format(todayMl)
             val formattedGoal = NumberFormat.getIntegerInstance(Locale.getDefault()).format(safeGoalMl)
-            val streak = repository.currentStreak(safeGoalMl)
+            val streak = repository.currentStreak()
 
             view?.let { root ->
                 root.findViewById<TextView>(R.id.chipStreak).apply {
@@ -144,19 +177,20 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
                 encouragement.text = getString(
                     if (achieved) R.string.home_encouragement_achieved else R.string.home_encouragement,
                 )
-                val cup = root.findViewById<ImageView>(R.id.ivCupWater)
+                // 오늘의 나무: level 0~10000 → tree_growth.xml이 4단계 그림 중 하나를 고름
+                val tree = root.findViewById<ImageView>(R.id.ivTree)
                 val targetLevel = (progress.coerceIn(0.0, 100.0) * 100).roundToInt()
                 fillAnimator?.cancel()
-                val currentLevel = cup.drawable?.level ?: 0
+                val currentLevel = tree.drawable?.level ?: 0
                 if (animate && currentLevel != targetLevel) {
                     fillAnimator = ValueAnimator.ofInt(currentLevel, targetLevel).apply {
                         duration = 650L
                         interpolator = DecelerateInterpolator()
-                        addUpdateListener { cup.setImageLevel(it.animatedValue as Int) }
+                        addUpdateListener { tree.setImageLevel(it.animatedValue as Int) }
                         start()
                     }
                 } else {
-                    cup.setImageLevel(targetLevel)
+                    tree.setImageLevel(targetLevel)
                 }
 
                 val undo = root.findViewById<MaterialButton>(R.id.btnUndo)

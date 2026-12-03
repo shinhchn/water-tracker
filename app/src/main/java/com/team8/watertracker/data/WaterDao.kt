@@ -4,6 +4,7 @@ import androidx.room.Dao
 import androidx.room.Delete
 import androidx.room.Insert
 import androidx.room.Query
+import androidx.room.Upsert
 
 @Dao
 interface WaterDao {
@@ -34,4 +35,14 @@ interface WaterDao {
 
     @Query("DELETE FROM water_record")
     suspend fun deleteAll()
+
+    // ---- 그날 목표 (숲) ----
+    @Upsert
+    suspend fun upsertGoal(goal: DayGoal)
+
+    @Query("SELECT * FROM day_goal WHERE date BETWEEN :from AND :to")
+    suspend fun goalsBetween(from: String, to: String): List<DayGoal>
+
+    @Query("DELETE FROM day_goal")
+    suspend fun deleteAllGoals()
 }

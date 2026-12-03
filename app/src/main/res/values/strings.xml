@@ -12,8 +12,7 @@
     <string name="home_custom_hint">직접 입력 (mL)</string>
     <string name="home_add">추가</string>
     <string name="home_undo">↶ 마지막 기록 되돌리기</string>
-    <string name="home_cup_water_content">물컵 채움 정도</string>
-    <string name="home_cup_content">물컵</string>
+    <string name="home_tree_content">오늘의 나무 (목표에 가까울수록 자라요)</string>
     <string name="home_intake">%1$s / %2$s mL</string>
     <string name="home_percent">오늘 목표의 %1$d%%</string>
     <string name="home_remaining">목표까지 %1$smL 남았어요</string>
@@ -26,4 +25,14 @@
     <string name="home_undo_done">마지막 기록을 되돌렸어요</string>
     <string name="home_nothing_to_undo">되돌릴 기록이 없어요</string>
     <string name="home_streak">🔥 %1$d일 연속</string>
+    <!-- 숲: 오늘 목표를 막 채웠을 때 축하 -->
+    <string name="forest_planted_title">나무를 숲에 심었어요 🌳</string>
+    <string name="forest_planted_message">오늘 목표 달성! 통계 › 월간에서 이번 달 숲을 볼 수 있어요</string>
+    <string name="forest_small_title">작은 숲이 생겼어요! 🌳🌳</string>
+    <string name="forest_small_message">🔥 %1$d일 연속 달성</string>
+    <string name="forest_week_title">완벽한 한 주! 🌲</string>
+    <string name="forest_week_message">월요일부터 일요일까지 매일 나무를 심었어요</string>
+    <string name="forest_complete_title">숲 완성! 🌲</string>
+    <string name="forest_complete_message">%1$d월의 숲을 하루도 빠짐없이 다 채웠어요</string>
+    <string name="forest_ok">좋아요</string>
 </resources>

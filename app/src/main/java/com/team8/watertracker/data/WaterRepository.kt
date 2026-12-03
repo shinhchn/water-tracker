@@ -16,6 +16,7 @@ class WaterRepository(context: Context) {
     private val db = AppDatabase.get(context)
     private val waterDao = db.waterDao()
     private val alarmDao = db.alarmDao()
+    private val profiles = ProfileStore(context)
 
     // ---- 물 기록 ----
 
@@ -23,7 +24,18 @@ class WaterRepository(context: Context) {
     suspend fun addRecord(amountMl: Int) {
         val now = LocalDateTime.now()
         waterDao.insert(WaterRecord(date = now.toLocalDate().toKey(), time = now.toLocalTime().toKey(), amountMl = amountMl))
+        saveTodayGoal()
     }
+
+    /** 오늘 목표를 그날 목표로 저장 (물 기록·프로필 저장 때). 하루가 지나면 그 값으로 고정 */
+    suspend fun saveTodayGoal() {
+        val goal = currentGoal()
+        if (goal > 0) waterDao.upsertGoal(DayGoal(today(), goal))
+    }
+
+    /** 기간별 하루 결과 (합계·그날 목표·달성 여부). 기록 없는 날은 빠짐. 숲·연속·통계 공통 기준 */
+    suspend fun dayResults(from: String, to: String): List<DayResult> =
+        toDayResults(waterDao.dailyTotals(from, to), waterDao.goalsBetween(from, to), currentGoal(), today())
 
     /** 오늘 마신 양 합계 (mL) */
     suspend fun todayTotal(): Int = waterDao.totalOn(today())
@@ -41,15 +53,20 @@ class WaterRepository(context: Context) {
         return true
     }
 
-    /** 지금 이어지고 있는 연속 달성 일수 (홈 🔥 배지용) */
-    suspend fun currentStreak(goalMl: Int): Int =
-        calcStreak(waterDao.dailyTotals("2000-01-01", today()), goalMl, LocalDate.now())
+    /** 지금 이어지고 있는 연속 달성 일수 (홈 🔥 배지, 숲 화면) */
+    suspend fun currentStreak(): Int = calcStreak(dayResults(ALL_FROM, today()), LocalDate.now())
+
+    /** 오늘 목표를 막 채웠을 때 띄울 축하 종류 */
+    suspend fun celebration(): Celebration = celebrationFor(dayResults(ALL_FROM, today()), LocalDate.now())
 
     /** 디버그용: 물 기록을 전부 지우고 가짜 기록 30일치로 바꿈 */
     suspend fun replaceWithFakeData() = db.withTransaction {
         waterDao.deleteAll()
+        waterDao.deleteAllGoals() // 가짜 기록은 지금 목표로 판정
         waterDao.insertAll(fakeRecords(LocalDate.now()))
     }
+
+    private fun currentGoal() = profiles.load()?.goalMl ?: 0
 
     // ---- 알림 설정 ----
 
@@ -63,6 +80,7 @@ class WaterRepository(context: Context) {
 
     companion object {
         val ALARM_HOURS = listOf(9, 12, 18, 22)
+        const val ALL_FROM = "2000-01-01" // 전체 기간 조회 시작
         private val TIME_FORMAT: DateTimeFormatter = DateTimeFormatter.ofPattern("HH:mm")
 
         /** 날짜 → "2026-11-26" */
