@@ -42,6 +42,7 @@ class StatsFragment : Fragment(R.layout.fragment_stats) {
     private lateinit var tvAvgAmount: TextView
     private lateinit var tvGoalRate: TextView
     private lateinit var tvBestStreak: TextView
+    private lateinit var monthCalendar: MonthCalendar
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
@@ -58,6 +59,7 @@ class StatsFragment : Fragment(R.layout.fragment_stats) {
         tvAvgAmount = view.findViewById(R.id.tvAvgAmount)
         tvGoalRate = view.findViewById(R.id.tvGoalRate)
         tvBestStreak = view.findViewById(R.id.tvBestStreak)
+        monthCalendar = MonthCalendar(layoutMonthContainer, viewLifecycleOwner.lifecycleScope)
 
         setupTabListener()
         loadAndRenderStats()
@@ -133,6 +135,7 @@ class StatsFragment : Fragment(R.layout.fragment_stats) {
             renderDailyChart(todayRecords)
             renderWeeklyChart(today, weekTotals, profile.goalMl)
             renderSummaryCards(allTotals, profile.goalMl)
+            monthCalendar.render(profile.goalMl)
             updateVisibleTab(tabStatsMode.selectedTabPosition)
         }
     }
@@ -237,6 +240,7 @@ class StatsFragment : Fragment(R.layout.fragment_stats) {
                         enableDashedLine(10f, 8f, 0f)
                         textColor = Color.parseColor("#E53935")
                         textSize = 11f
+                        labelPosition = LimitLine.LimitLabelPosition.LEFT_TOP // 오른쪽 막대와 글자 겹침 방지
                     }
                     addLimitLine(limitLine)
                 }
