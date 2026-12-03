@@ -4,15 +4,23 @@ import android.os.Bundle
 import android.view.View
 import android.widget.Button
 import android.widget.EditText
+import android.widget.LinearLayout
 import android.widget.RadioButton
 import android.widget.RadioGroup
 import android.widget.TextView
 import android.widget.Toast
 import androidx.core.widget.doOnTextChanged
 import androidx.fragment.app.Fragment
+import androidx.lifecycle.lifecycleScope
 import com.google.android.material.bottomnavigation.BottomNavigationView
+import com.google.android.material.materialswitch.MaterialSwitch
 import com.team8.watertracker.data.Profile
 import com.team8.watertracker.data.ProfileStore
+import com.team8.watertracker.data.WaterRepository
+import kotlinx.coroutines.launch
+import java.time.LocalTime
+import java.time.format.DateTimeFormatter
+import java.util.Locale
 
 class SettingsFragment : Fragment(R.layout.fragment_settings) {
 
@@ -26,7 +34,30 @@ class SettingsFragment : Fragment(R.layout.fragment_settings) {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
         setUpProfile(view)
-        // setUpAlarms(view)  // 반영석: 알림 설정은 여기서 함수 하나로 호출
+        setUpAlarms(view)
+    }
+
+    // ===== 알림 설정 =====
+    private fun setUpAlarms(view: View) {
+        val section = view.findViewById<LinearLayout>(R.id.alarmSection)
+        val repo = WaterRepository(requireContext())
+        val timeFormat = DateTimeFormatter.ofPattern("a h시", Locale.KOREAN) // 오전 9시, 오후 6시
+        viewLifecycleOwner.lifecycleScope.launch {
+            repo.alarmSettings().forEach { setting ->
+                section.addView(MaterialSwitch(requireContext()).apply {
+                    text = LocalTime.of(setting.hour, 0).format(timeFormat)
+                    textSize = 16f
+                    isChecked = setting.enabled
+                    setOnCheckedChangeListener { _, on ->
+                        val context = requireContext().applicationContext
+                        viewLifecycleOwner.lifecycleScope.launch {
+                            repo.setAlarmEnabled(setting.hour, on)
+                            if (on) WaterAlarms.schedule(context, setting.hour) else WaterAlarms.cancel(context, setting.hour)
+                        }
+                    }
+                })
+            }
+        }
     }
 
     private fun setUpProfile(view: View) {
