@@ -65,14 +65,32 @@
                 android:orientation="vertical"
                 android:padding="20dp">
 
-                <!-- 오늘의 나무: 마신 비율에 따라 4단계로 자람 (HomeFragment가 level 설정) -->
-                <ImageView
-                    android:id="@+id/ivTree"
-                    android:layout_width="176dp"
+                <!-- 오늘의 나무(마신 비율에 따라 4단계) + 물 주기 연출. 물뿌리개·물방울은 HomeFragment가 움직임 -->
+                <FrameLayout
+                    android:id="@+id/layoutTreeStage"
+                    android:layout_width="match_parent"
                     android:layout_height="176dp"
-                    android:layout_marginTop="4dp"
-                    android:contentDescription="@string/home_tree_content"
-                    android:src="@drawable/tree_growth" />
+                    android:layout_marginTop="4dp">
+
+                    <ImageView
+                        android:id="@+id/ivTree"
+                        android:layout_width="176dp"
+                        android:layout_height="176dp"
+                        android:layout_gravity="center_horizontal"
+                        android:contentDescription="@string/home_tree_content"
+                        android:src="@drawable/tree_growth" />
+
+                    <!-- 나무 오른쪽 위 (가운데에서 70dp 오른쪽) -->
+                    <ImageView
+                        android:id="@+id/ivWateringCan"
+                        android:layout_width="84dp"
+                        android:layout_height="84dp"
+                        android:layout_gravity="center_horizontal|top"
+                        android:layout_marginStart="70dp"
+                        android:importantForAccessibility="no"
+                        android:src="@drawable/watering_can"
+                        android:visibility="invisible" />
+                </FrameLayout>
 
                 <TextView
                     android:id="@+id/tvIntake"

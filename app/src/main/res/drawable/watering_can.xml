@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 홈 물 주기 연출용 물뿌리개. 꼭지(물 나오는 곳)는 왼쪽 위 (13, 41) → HomeFragment가 물방울 위치 계산에 씀 -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="100dp"
+    android:height="100dp"
+    android:viewportWidth="100"
+    android:viewportHeight="100">
+    <!-- 손잡이 -->
+    <path android:pathData="M56,40 C54,18 90,16 88,50" android:strokeColor="#FF1565C0" android:strokeWidth="6" android:strokeLineCap="round" />
+    <!-- 주둥이 -->
+    <path android:fillColor="#FF1E88E5" android:pathData="M40,62 L17,38 L11,44 L40,76 Z" />
+    <!-- 물뿌리개 머리 (주둥이와 직각) -->
+    <group android:pivotX="13" android:pivotY="41" android:rotation="45">
+        <path android:fillColor="#FF1565C0" android:pathData="M9,41 a4,8 0 1,0 8,0 a4,8 0 1,0 -8,0 Z" />
+    </group>
+    <path android:fillColor="#FFBBDEFB" android:pathData="M9.4,37.8 a1.1,1.1 0 1,0 2.2,0 a1.1,1.1 0 1,0 -2.2,0 Z" />
+    <path android:fillColor="#FFBBDEFB" android:pathData="M11.9,40.8 a1.1,1.1 0 1,0 2.2,0 a1.1,1.1 0 1,0 -2.2,0 Z" />
+    <path android:fillColor="#FFBBDEFB" android:pathData="M14.4,43.8 a1.1,1.1 0 1,0 2.2,0 a1.1,1.1 0 1,0 -2.2,0 Z" />
+    <!-- 몸통 -->
+    <path android:pathData="M40,44 Q40,40 44,40 L80,40 Q84,40 84,44 L86,80 Q86,86 80,86 L44,86 Q38,86 38,80 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient android:type="linear" android:startX="38" android:startY="60" android:endX="86" android:endY="60">
+                <item android:offset="0" android:color="#FF64B5F6" />
+                <item android:offset="0.55" android:color="#FF1E88E5" />
+                <item android:offset="1" android:color="#FF1565C0" />
+            </gradient>
+        </aapt:attr>
+    </path>
+    <!-- 윗부분 테두리 + 반짝임 -->
+    <path android:fillColor="#590D47A1" android:pathData="M41,42 a21,3.5 0 1,0 42,0 a21,3.5 0 1,0 -42,0 Z" />
+    <path android:fillColor="#99E3F2FD" android:pathData="M45,49.5 Q45,47 47.5,47 Q50,47 50,49.5 L50,76.5 Q50,79 47.5,79 Q45,79 45,76.5 Z" />
+</vector>
