@@ -126,6 +126,8 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
 
                 val encouragement = root.findViewById<TextView>(R.id.tvEncouragement)
                 val percentView = root.findViewById<TextView>(R.id.tvPercent)
+                val achievementIcon = root.findViewById<ImageView>(R.id.ivAchievement)
+                achievementIcon.visibility = if (achieved) View.VISIBLE else View.GONE
                 root.findViewById<TextView>(R.id.tvHomeSubtitle).text = getString(
                     if (achieved) R.string.home_subtitle_achieved else R.string.home_subtitle,
                 )
