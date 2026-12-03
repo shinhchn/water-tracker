@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 나무 그림 원본(SVG)에서 변환: docs/superpowers/specs/2026-12-04-tree-forest-art.svg -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="56dp"
+    android:height="46dp"
+    android:viewportWidth="56"
+    android:viewportHeight="46">
+    <path android:pathData="M8 40 a20 4.5 0 1 0 40 0 a20 4.5 0 1 0 -40 0 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient android:type="linear" android:startX="28" android:startY="35.5" android:endX="28" android:endY="44.5">
+                <item android:offset="0" android:color="#FFA1887F" />
+                <item android:offset="1" android:color="#FF795548" />
+            </gradient>
+        </aapt:attr>
+    </path>
+    <path android:pathData="M28 40 C28 32 27 26 28 19" android:strokeColor="#FF558B2F" android:strokeWidth="3.5" android:strokeLineCap="round" />
+    <path android:pathData="M28 20 C22 9 11 7 4 11 C9 21 20 24 28 20 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient android:type="linear" android:startX="4" android:startY="7" android:endX="28" android:endY="24">
+                <item android:offset="0" android:color="#FFA5D46A" />
+                <item android:offset="1" android:color="#FF558B2F" />
+            </gradient>
+        </aapt:attr>
+    </path>
+    <path android:pathData="M28 19 C32 8 42 4 50 6 C47 15 37 21 28 19 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient android:type="linear" android:startX="28" android:startY="4" android:endX="50" android:endY="21">
+                <item android:offset="0" android:color="#FFA5D46A" />
+                <item android:offset="1" android:color="#FF558B2F" />
+            </gradient>
+        </aapt:attr>
+    </path>
+    <path android:pathData="M26 19 C20 14 14 12 8 12" android:strokeColor="#FFC5E1A5" android:strokeWidth="1" android:strokeLineCap="round" android:strokeAlpha="0.8" />
+    <path android:pathData="M30 18 C35 12 41 9 47 7" android:strokeColor="#FFC5E1A5" android:strokeWidth="1" android:strokeLineCap="round" android:strokeAlpha="0.8" />
+</vector>

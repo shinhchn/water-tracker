@@ -19,6 +19,7 @@ import com.github.mikephil.charting.formatter.IndexAxisValueFormatter
 import com.google.android.material.card.MaterialCardView
 import com.google.android.material.tabs.TabLayout
 import com.team8.watertracker.data.DailyTotal
+import com.team8.watertracker.data.DayResult
 import com.team8.watertracker.data.ProfileStore
 import com.team8.watertracker.data.WaterRecord
 import com.team8.watertracker.data.WaterRepository
@@ -122,9 +123,9 @@ class StatsFragment : Fragment(R.layout.fragment_stats) {
         viewLifecycleOwner.lifecycleScope.launch {
             val todayRecords = repo.recordsOn(todayKey)
             val weekTotals = repo.dailyTotals(weekStart, todayKey)
-            val allTotals = repo.dailyTotals("2000-01-01", todayKey)
+            val allResults = repo.dayResults(WaterRepository.ALL_FROM, todayKey) // 숲과 같은 기준
 
-            if (allTotals.isEmpty()) {
+            if (allResults.isEmpty()) {
                 showEmptyMessage("아직 물 마신 기록이 없어요\n홈에서 기록을 추가해 보세요!")
                 return@launch
             }
@@ -134,8 +135,8 @@ class StatsFragment : Fragment(R.layout.fragment_stats) {
 
             renderDailyChart(todayRecords)
             renderWeeklyChart(today, weekTotals, profile.goalMl)
-            renderSummaryCards(allTotals, profile.goalMl)
-            monthCalendar.render(profile.goalMl)
+            renderSummaryCards(allResults)
+            monthCalendar.render()
             updateVisibleTab(tabStatsMode.selectedTabPosition)
         }
     }
@@ -250,21 +251,13 @@ class StatsFragment : Fragment(R.layout.fragment_stats) {
         }
     }
 
-    private fun renderSummaryCards(allTotals: List<DailyTotal>, goalMl: Int) {
-        val recordedDays = allTotals.size
-        val avgAmount = allTotals.sumOf { it.totalMl } / recordedDays
+    private fun renderSummaryCards(allResults: List<DayResult>) {
+        val recordedDays = allResults.size
+        val avgAmount = allResults.sumOf { it.totalMl } / recordedDays
 
-        val achievedDates = if (goalMl > 0) {
-            allTotals.filter { it.totalMl >= goalMl }.map { LocalDate.parse(it.date) }.sorted()
-        } else {
-            emptyList()
-        }
-
-        val goalRate = if (goalMl > 0) {
-            (achievedDates.size * 100.0 / recordedDays).roundToInt()
-        } else {
-            0
-        }
+        // 달성 = 그날 목표 기준 (숲의 나무 수와 같음)
+        val achievedDates = allResults.filter { it.achieved }.map { LocalDate.parse(it.date) }.sorted()
+        val goalRate = (achievedDates.size * 100.0 / recordedDays).roundToInt()
 
         val bestStreak = calculateBestStreak(achievedDates)
 

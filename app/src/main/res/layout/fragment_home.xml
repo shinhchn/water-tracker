@@ -65,28 +65,14 @@
                 android:orientation="vertical"
                 android:padding="20dp">
 
-                <FrameLayout
-                    android:layout_width="136dp"
+                <!-- 오늘의 나무: 마신 비율에 따라 4단계로 자람 (HomeFragment가 level 설정) -->
+                <ImageView
+                    android:id="@+id/ivTree"
+                    android:layout_width="176dp"
                     android:layout_height="176dp"
                     android:layout_marginTop="4dp"
-                    android:background="@drawable/cup_outline"
-                    android:clipToOutline="true"
-                    android:padding="9dp">
-
-                    <ImageView
-                        android:id="@+id/ivCupWater"
-                        android:layout_width="match_parent"
-                        android:layout_height="match_parent"
-                        android:contentDescription="@string/home_cup_water_content"
-                        android:scaleType="fitXY"
-                        android:src="@drawable/cup_water_clip" />
-
-                    <ImageView
-                        android:layout_width="match_parent"
-                        android:layout_height="match_parent"
-                        android:contentDescription="@string/home_cup_content"
-                        android:src="@drawable/cup_glass_overlay" />
-                </FrameLayout>
+                    android:contentDescription="@string/home_tree_content"
+                    android:src="@drawable/tree_growth" />
 
                 <TextView
                     android:id="@+id/tvIntake"

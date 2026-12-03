@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 400 100" width="800" height="200">
+<!-- 나무 4단계 원본 (D1). 왼쪽부터 새싹 / 묘목 / 어린 나무 / 큰 나무. 각 칸 100x100 -->
+<defs>
+    <radialGradient id="gLump" cx="35%" cy="30%" r="75%"><stop offset="0" stop-color="#B5DC72"/><stop offset=".55" stop-color="#7CB342"/><stop offset="1" stop-color="#4E7F25"/></radialGradient>
+    <linearGradient id="gLeaf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#A5D46A"/><stop offset="1" stop-color="#558B2F"/></linearGradient>
+    <linearGradient id="gTrunk" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#A1887F"/><stop offset=".5" stop-color="#8D6E63"/><stop offset="1" stop-color="#5D4037"/></linearGradient>
+    <radialGradient id="gSoil" cx="50%" cy="40%" r="60%"><stop offset="0" stop-color="#A1887F"/><stop offset="1" stop-color="#795548"/></radialGradient>
+    <radialGradient id="gFruit" cx="35%" cy="30%" r="70%"><stop offset="0" stop-color="#FF8A80"/><stop offset="1" stop-color="#D32F2F"/></radialGradient>
+    <path id="leaf" d="M0 0 C6 -7 16 -7 22 0 C16 7 6 7 0 0 Z"/>
+    <path id="rib" d="M2 0 L19 0"/>
+  </defs>
+<symbol id="d1" viewBox="0 0 100 100">
+    <ellipse cx="50" cy="92" rx="20" ry="4.5" fill="url(#gSoil)"/>
+    <path d="M50 92 C50 84 49 78 50 71" stroke="#558B2F" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+    <path d="M50 72 C44 61 33 59 26 63 C31 73 42 76 50 72 Z" fill="url(#gLeaf)"/>
+    <path d="M50 71 C54 60 64 56 72 58 C69 67 59 73 50 71 Z" fill="url(#gLeaf)"/>
+    <path d="M48 71 C42 66 36 64 30 64" stroke="#C5E1A5" stroke-width="1" fill="none" opacity=".8"/>
+    <path d="M52 70 C57 64 63 61 69 59" stroke="#C5E1A5" stroke-width="1" fill="none" opacity=".8"/>
+  </symbol>
+<symbol id="d2" viewBox="0 0 100 100">
+    <ellipse cx="50" cy="92" rx="22" ry="4.5" fill="url(#gSoil)"/>
+    <path d="M50 92 C50 75 49 58 50 36" stroke="#5D7F2A" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+    <g fill="url(#gLeaf)" stroke="#DCEDC8" stroke-width=".9">
+      <g transform="translate(50 80) rotate(200)"><use href="#leaf"/><use href="#rib"/></g>
+      <g transform="translate(50 70) rotate(-20)"><use href="#leaf"/><use href="#rib"/></g>
+      <g transform="translate(50 59) rotate(205) scale(.9)"><use href="#leaf"/><use href="#rib"/></g>
+      <g transform="translate(50 49) rotate(-25) scale(.85)"><use href="#leaf"/><use href="#rib"/></g>
+      <g transform="translate(50 40) rotate(-90) scale(.75)"><use href="#leaf"/><use href="#rib"/></g>
+    </g>
+  </symbol>
+<symbol id="d3" viewBox="0 0 100 100">
+    <ellipse cx="50" cy="92" rx="24" ry="5" fill="url(#gSoil)"/>
+    <path d="M45 92 Q48.5 86 48 60 L52 60 Q51.5 86 55 92 Z" fill="url(#gTrunk)"/>
+    <g fill="#3E6B1E"><circle cx="50" cy="36" r="15"/><circle cx="37" cy="45" r="13"/><circle cx="63" cy="45" r="13"/><circle cx="43" cy="56" r="13"/><circle cx="57" cy="56" r="13"/></g>
+    <g fill="url(#gLump)"><circle cx="50" cy="35" r="14"/><circle cx="37" cy="44" r="12"/><circle cx="63" cy="44" r="12"/><circle cx="50" cy="46" r="13"/><circle cx="43" cy="55" r="12"/><circle cx="57" cy="55" r="12"/></g>
+  </symbol>
+<symbol id="d4" viewBox="0 0 100 100">
+    <ellipse cx="50" cy="92" rx="30" ry="5" fill="url(#gSoil)"/>
+    <path d="M42 92 Q46.5 88 46 66 L46 58 L54 58 L54 66 Q53.5 88 58 92 Z" fill="url(#gTrunk)"/>
+    <g fill="#3E6B1E"><circle cx="50" cy="26" r="18"/><circle cx="33" cy="34" r="16"/><circle cx="67" cy="34" r="16"/><circle cx="24" cy="51" r="14"/><circle cx="76" cy="51" r="14"/><circle cx="38" cy="54" r="17"/><circle cx="62" cy="54" r="17"/><circle cx="50" cy="60" r="14"/></g>
+    <g fill="url(#gLump)"><circle cx="50" cy="25" r="17"/><circle cx="33" cy="33" r="15"/><circle cx="67" cy="33" r="15"/><circle cx="50" cy="42" r="18"/><circle cx="24" cy="50" r="13"/><circle cx="76" cy="50" r="13"/><circle cx="38" cy="52" r="16"/><circle cx="62" cy="52" r="16"/><circle cx="50" cy="58" r="13"/></g>
+    <g fill="url(#gFruit)"><circle cx="35" cy="38" r="3.4"/><circle cx="62" cy="26" r="3.4"/><circle cx="66" cy="55" r="3.4"/><circle cx="44" cy="60" r="3"/></g>
+  </symbol>
+<use href="#d1" x="0" y="0" width="100" height="100"/><use href="#d2" x="100" y="0" width="100" height="100"/><use href="#d3" x="200" y="0" width="100" height="100"/><use href="#d4" x="300" y="0" width="100" height="100"/>
+</svg>

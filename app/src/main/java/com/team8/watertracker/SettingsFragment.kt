@@ -95,6 +95,9 @@ class SettingsFragment : Fragment(R.layout.fragment_settings) {
         btnSave.setOnClickListener {
             val profile = readValidProfile() ?: return@setOnClickListener
             store.save(profile)
+            // 숲: 오늘 목표도 새 목표로 (같은 날 체중을 바꿔도 하루가 끝나면 이 값으로 고정)
+            val appContext = requireContext().applicationContext
+            requireActivity().lifecycleScope.launch { WaterRepository(appContext).saveTodayGoal() }
             tvFirstRun.visibility = View.GONE
             showGoal(profile.weightKg)
             Toast.makeText(
