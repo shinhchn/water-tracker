@@ -137,7 +137,20 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="8dp"
                 android:layout_marginBottom="8dp"
-                android:text="켜 둔 시간에 매일 알려 드려요" />
+                android:text="켜 둔 시간에 매일 알려 드려요. 오늘 목표를 채웠으면 알리지 않아요" />
+
+            <!-- 알림 권한이 꺼져 있을 때만 보임 (SettingsFragment.showPermissionStatus) -->
+            <TextView
+                android:id="@+id/tvAlarmPermission"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="8dp"
+                android:background="#FFEBEE"
+                android:minHeight="48dp"
+                android:padding="12dp"
+                android:text="🔕 알림 권한이 꺼져 있어서 알림이 오지 않아요.\n여기를 눌러 알림을 허용해 주세요."
+                android:textColor="#C62828"
+                android:visibility="gone" />
             <!-- 시간별 스위치 4개는 SettingsFragment.setUpAlarms()가 추가 -->
         </LinearLayout>
 

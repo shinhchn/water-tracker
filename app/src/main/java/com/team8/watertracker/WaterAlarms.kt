@@ -28,7 +28,7 @@ object WaterAlarms {
     const val EXTRA_HOUR = "hour"
     const val TITLE = "물 마실 시간이에요 💧"
     private const val CHANNEL_ID = "water_reminder"
-    private const val NOTIFICATION_ID = 1
+    private const val NOTIFICATION_ID = 1 // 일부러 하나: 새 알림이 안 본 이전 알림을 대체해서 쌓이지 않게
 
     // shortcut: 정확한 시각 알람은 Android 14부터 사용자가 따로 허용해야 해서 10분 창 안에서 울리게 함
     //           (최대 10분 늦을 수 있음). 정각이 꼭 필요하면 SCHEDULE_EXACT_ALARM + setExact로 바꿀 것
@@ -76,20 +76,25 @@ object WaterAlarms {
     )
 }
 
-/** 알림 시각이 되면 알림을 띄우고 내일 같은 시각으로 다시 예약. 재부팅되면 켜진 알림을 다시 예약 */
+/** 알림 시각이 되면 (오늘 목표를 아직 못 채웠을 때만) 알림을 띄우고 내일 같은 시각으로 다시 예약. 재부팅되면 켜진 알림을 다시 예약 */
 class WaterAlarmReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
-        if (intent.action == Intent.ACTION_BOOT_COMPLETED) {
-            val pending = goAsync() // DB를 읽어야 해서 비동기로
-            CoroutineScope(Dispatchers.IO).launch {
-                try { WaterAlarms.syncAll(context) } finally { pending.finish() }
-            }
-            return
-        }
+        val boot = intent.action == Intent.ACTION_BOOT_COMPLETED
         val hour = intent.getIntExtra(WaterAlarms.EXTRA_HOUR, -1)
-        if (hour !in WaterRepository.ALARM_HOURS) return
-        WaterAlarms.showNotification(context)
-        WaterAlarms.schedule(context, hour)
+        if (!boot && hour !in WaterRepository.ALARM_HOURS) return
+        val pending = goAsync() // DB를 읽어야 해서 비동기로
+        CoroutineScope(Dispatchers.IO).launch {
+            try {
+                if (boot) {
+                    WaterAlarms.syncAll(context)
+                } else {
+                    if (!WaterRepository(context).todayAchieved()) WaterAlarms.showNotification(context)
+                    WaterAlarms.schedule(context, hour)
+                }
+            } finally {
+                pending?.finish() // 테스트에서 직접 부르면 null
+            }
+        }
     }
 }
 

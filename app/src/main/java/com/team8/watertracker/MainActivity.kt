@@ -1,11 +1,8 @@
 package com.team8.watertracker
 
-import android.Manifest
-import android.content.pm.PackageManager
-import android.os.Build
+import android.content.pm.ApplicationInfo
 import android.os.Bundle
 import android.view.View
-import androidx.activity.result.contract.ActivityResultContracts
 import android.widget.Toast
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
@@ -18,9 +15,6 @@ import com.team8.watertracker.data.WaterRepository
 import kotlinx.coroutines.launch
 
 class MainActivity : AppCompatActivity() {
-    // 거절해도 앱은 그대로 쓰고, 알림만 안 뜸
-    private val notificationPermission = registerForActivityResult(ActivityResultContracts.RequestPermission()) {}
-
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_main)
@@ -36,21 +30,21 @@ class MainActivity : AppCompatActivity() {
             )
             true
         }
+        bottomNav.setOnItemReselectedListener { } // 같은 탭을 다시 눌러도 화면을 새로 만들지 않음
         // 화면 회전 등으로 다시 만들어질 땐 시스템이 Fragment를 복원하므로 처음에만 홈 표시
         if (savedInstanceState == null) {
             // 최초 실행 판별(조연수): 프로필이 없으면 설정 탭의 프로필 입력 화면부터 띄움
             if (ProfileStore(this).hasProfile()) show(HomeFragment())
             else bottomNav.selectedItemId = R.id.navSettings
 
-            // 물 알림: 켜 둔 알림 예약 + Android 13 이상은 알림 권한 요청
+            // 물 알림: 켜 둔 알림 예약 (알림 권한은 설정 탭에서 알림을 켤 때 물어봄)
             lifecycleScope.launch { WaterAlarms.syncAll(applicationContext) }
-            if (Build.VERSION.SDK_INT >= 33 &&
-                checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
-            ) notificationPermission.launch(Manifest.permission.POST_NOTIFICATIONS)
         }
 
-        // 디버그용: 설정 탭 길게 누르기 → 가짜 기록 30일치. 최종 발표 전에 이 줄 삭제
-        bottomNav.findViewById<View>(R.id.navSettings).setOnLongClickListener { askFakeData(); true }
+        // 디버그용: 설정 탭 길게 누르기 → 가짜 기록 30일치. Android Studio ▶(디버그 빌드)에서만, 배포(release) 빌드엔 없음
+        if (applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE != 0) {
+            bottomNav.findViewById<View>(R.id.navSettings).setOnLongClickListener { askFakeData(); true }
+        }
     }
 
     private fun show(fragment: Fragment) = supportFragmentManager.commit {

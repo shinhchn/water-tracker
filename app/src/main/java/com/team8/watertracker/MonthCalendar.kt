@@ -31,6 +31,7 @@ class MonthCalendar(container: ViewGroup, private val scope: CoroutineScope) {
     private val tvTitle: TextView
     private val tvStreak: TextView
     private val grid: LinearLayout
+    private val btnNext: View
 
     init {
         LayoutInflater.from(context).inflate(R.layout.view_month_calendar, container, true)
@@ -38,13 +39,16 @@ class MonthCalendar(container: ViewGroup, private val scope: CoroutineScope) {
         tvStreak = container.findViewById(R.id.tvForestStreak)
         grid = container.findViewById(R.id.layoutCalendarGrid)
         container.findViewById<View>(R.id.btnPrevMonth).setOnClickListener { month = month.minusMonths(1); render() }
-        container.findViewById<View>(R.id.btnNextMonth).setOnClickListener { month = month.plusMonths(1); render() }
+        btnNext = container.findViewById(R.id.btnNextMonth)
+        btnNext.setOnClickListener { if (month < YearMonth.now()) { month = month.plusMonths(1); render() } }
         val weekdays = container.findViewById<LinearLayout>(R.id.layoutWeekdays)
         listOf("일", "월", "화", "수", "목", "금", "토").forEach { weekdays.addView(cell(it)) }
     }
 
     fun render() {
         val shown = month
+        btnNext.isEnabled = shown < YearMonth.now() // 아직 안 온 달의 숲은 볼 게 없음
+        btnNext.alpha = if (btnNext.isEnabled) 1f else 0.3f
         scope.launch {
             val results = repo.dayResults(shown.atDay(1).toKey(), shown.atEndOfMonth().toKey()).associateBy { it.date }
             val streak = if (shown == YearMonth.now()) repo.currentStreak() else 0
