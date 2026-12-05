@@ -1,6 +1,11 @@
 package com.team8.watertracker
 
+import android.Manifest
+import android.content.Intent
+import android.content.pm.PackageManager
+import android.os.Build
 import android.os.Bundle
+import android.provider.Settings
 import android.view.View
 import android.widget.Button
 import android.widget.EditText
@@ -9,6 +14,9 @@ import android.widget.RadioButton
 import android.widget.RadioGroup
 import android.widget.TextView
 import android.widget.Toast
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.core.app.NotificationManagerCompat
+import androidx.core.content.ContextCompat
 import androidx.core.widget.doOnTextChanged
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.lifecycleScope
@@ -37,9 +45,36 @@ class SettingsFragment : Fragment(R.layout.fragment_settings) {
         setUpAlarms(view)
     }
 
+    override fun onResume() {
+        super.onResume()
+        showPermissionStatus() // 휴대폰 설정에서 알림을 켜고 돌아왔을 때
+    }
+
     // ===== 알림 설정 =====
+    // 알림 권한은 알림을 켤 때 물어봄. 거절해도 앱은 그대로 쓰고 알림만 안 옴 → 상태 줄로 안내
+    private val notificationPermission =
+        registerForActivityResult(ActivityResultContracts.RequestPermission()) { showPermissionStatus() }
+
+    private fun askNotificationPermission() {
+        if (Build.VERSION.SDK_INT >= 33 &&
+            ContextCompat.checkSelfPermission(requireContext(), Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
+        ) notificationPermission.launch(Manifest.permission.POST_NOTIFICATIONS)
+    }
+
+    private fun showPermissionStatus() {
+        val status = view?.findViewById<TextView>(R.id.tvAlarmPermission) ?: return
+        val enabled = NotificationManagerCompat.from(requireContext()).areNotificationsEnabled()
+        status.visibility = if (enabled) View.GONE else View.VISIBLE
+    }
+
     private fun setUpAlarms(view: View) {
         val section = view.findViewById<LinearLayout>(R.id.alarmSection)
+        // 두 번 거절하면 권한 창이 더 안 뜨므로, 앱 알림 설정 화면으로 보냄
+        view.findViewById<TextView>(R.id.tvAlarmPermission).setOnClickListener {
+            startActivity(
+                Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE, requireContext().packageName)
+            )
+        }
         val repo = WaterRepository(requireContext())
         val timeFormat = DateTimeFormatter.ofPattern("a h시", Locale.KOREAN) // 오전 9시, 오후 6시
         viewLifecycleOwner.lifecycleScope.launch {
@@ -49,6 +84,7 @@ class SettingsFragment : Fragment(R.layout.fragment_settings) {
                     textSize = 16f
                     isChecked = setting.enabled
                     setOnCheckedChangeListener { _, on ->
+                        if (on) askNotificationPermission()
                         val context = requireContext().applicationContext
                         viewLifecycleOwner.lifecycleScope.launch {
                             repo.setAlarmEnabled(setting.hour, on)

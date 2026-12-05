@@ -1,6 +1,7 @@
 package com.team8.watertracker
 
 import android.animation.ValueAnimator
+import android.content.Context
 import android.os.Bundle
 import android.view.View
 import android.view.animation.AccelerateInterpolator
@@ -12,6 +13,7 @@ import android.widget.TextView
 import android.widget.Toast
 import androidx.appcompat.app.AlertDialog
 import androidx.core.content.ContextCompat
+import androidx.core.content.edit
 import androidx.core.widget.doAfterTextChanged
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.lifecycleScope
@@ -21,6 +23,8 @@ import com.team8.watertracker.data.ProfileStore
 import com.team8.watertracker.data.WaterRepository
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import java.text.NumberFormat
 import java.time.LocalDate
 import java.util.Locale
@@ -30,6 +34,8 @@ import kotlin.math.roundToInt
 class HomeFragment : Fragment(R.layout.fragment_home) {
 
     private var fillAnimator: ValueAnimator? = null
+    // 빠르게 연달아 눌러도 저장·되돌리기·달성 판정을 하나씩 (앞 저장이 끝난 합계로 판정)
+    private val saveMutex = Mutex()
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
@@ -62,7 +68,7 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
 
         undo.setOnClickListener {
             viewLifecycleOwner.lifecycleScope.launch {
-                val removed = WaterRepository(requireContext()).undoLastToday()
+                val removed = saveMutex.withLock { WaterRepository(requireContext()).undoLastToday() }
                 if (removed) {
                     Toast.makeText(requireContext(), R.string.home_undo_done, Toast.LENGTH_SHORT).show()
                     renderHome(animate = true)
@@ -71,10 +77,9 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
                 }
             }
         }
-
-        renderHome(animate = false)
     }
 
+    // 처음 열 때도 onResume이 불리므로 여기서만 읽음
     override fun onResume() {
         super.onResume()
         if (view != null) renderHome(animate = false)
@@ -91,21 +96,28 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
         viewLifecycleOwner.lifecycleScope.launch {
             val repository = WaterRepository(requireContext())
             val goalMl = ProfileStore(requireContext()).load()?.goalMl ?: 0
-            val before = repository.todayTotal()
-            repository.addRecord(amountMl)
+            val prefs = requireContext().getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+            val today = LocalDate.now().toString()
+            val justPlanted = saveMutex.withLock {
+                val before = repository.todayTotal()
+                repository.addRecord(amountMl)
+                // 이번 기록으로 오늘 목표를 막 채웠고, 오늘 아직 축하 안 했으면 (되돌렸다 다시 채워도 하루 한 번)
+                (goalMl > 0 && before < goalMl && before + amountMl >= goalMl &&
+                    prefs.getString(KEY_CELEBRATED, null) != today)
+                    .also { if (it) prefs.edit { putString(KEY_CELEBRATED, today) } }
+            }
             amountInput.text?.clear()
             Toast.makeText(
                 requireContext(),
                 getString(R.string.home_added, amountMl),
                 Toast.LENGTH_SHORT,
             ).show()
-            // 물뿌리개로 물 주기 → 물이 닿을 때 나무가 자람 (코루틴이라 화면을 떠나면 같이 취소됨)
+            // 숫자는 바로 바꾸고, 나무는 물뿌리개 물방울이 닿을 때 자람
             playWatering()
-            delay(WATER_LANDS_MS)
-            renderHome(animate = true)
-            // 이번 기록으로 오늘 목표를 막 채웠으면 숲에 나무 심기 축하 (듀오링고식). 다 자란 걸 보여 준 다음에
-            if (goalMl > 0 && before < goalMl && before + amountMl >= goalMl) {
-                delay(GROW_MS)
+            renderHome(animate = true, treeDelayMs = WATER_LANDS_MS)
+            // 숲에 나무 심기 축하 (듀오링고식). 다 자란 걸 보여 준 다음에 (코루틴이라 화면을 떠나면 같이 취소됨)
+            if (justPlanted) {
+                delay(WATER_LANDS_MS + GROW_MS)
                 showCelebration(repository.celebration(), repository.currentStreak())
             }
         }
@@ -173,7 +185,7 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
             .show()
     }
 
-    private fun renderHome(animate: Boolean) {
+    private fun renderHome(animate: Boolean, treeDelayMs: Long = 0) {
         val profile = ProfileStore(requireContext()).load()
         val repository = WaterRepository(requireContext())
         viewLifecycleOwner.lifecycleScope.launch {
@@ -232,6 +244,7 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
                 if (animate && currentLevel != targetLevel) {
                     fillAnimator = ValueAnimator.ofInt(currentLevel, targetLevel).apply {
                         duration = 650L
+                        startDelay = treeDelayMs
                         interpolator = DecelerateInterpolator()
                         addUpdateListener { tree.setImageLevel(it.animatedValue as Int) }
                         start()
@@ -253,5 +266,7 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
         const val GROW_MS = 700L // 나무 자라는 애니메이션(650ms) 끝날 때까지
         const val TILT_DEGREES = -45f // 반시계 방향 → 왼쪽 꼭지가 나무 쪽으로 내려감
         const val DROP_COUNT = 6
+        const val PREFS = "home"
+        const val KEY_CELEBRATED = "celebratedDate" // 축하 창을 띄운 날
     }
 }

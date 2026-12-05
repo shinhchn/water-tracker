@@ -8,7 +8,8 @@ import kotlin.random.Random
 /**
  * 디버그용 가짜 기록: 오늘 포함 최근 30일.
  * 시드 고정이라 누가 만들어도 같은 데이터 → 팀원끼리 그래프·달력 결과 비교 가능.
- * 대략 10% 기록 없는 날, 30% 적게 마신 날(600~1200mL), 60% 많이 마신 날(2000~2600mL)
+ * 날마다 대략 10% 기록 없음 / 30% 기록 3~6번 / 60% 기록 10~13번. 한 번에 100·200·300mL 중 하나
+ * (그래서 적게 마신 날은 보통 600~1200mL, 많이 마신 날은 보통 2000~2600mL 안팎. 정확한 범위는 아님)
  */
 fun fakeRecords(today: LocalDate, random: Random = Random(8)): List<WaterRecord> =
     (29 downTo 0).flatMap { daysAgo ->

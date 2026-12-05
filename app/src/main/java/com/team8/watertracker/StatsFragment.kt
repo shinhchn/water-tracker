@@ -27,6 +27,7 @@ import com.team8.watertracker.data.WaterRepository.Companion.toKey
 import kotlinx.coroutines.launch
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
+import java.time.temporal.ChronoUnit
 import kotlin.math.roundToInt
 
 class StatsFragment : Fragment(R.layout.fragment_stats) {
@@ -43,6 +44,7 @@ class StatsFragment : Fragment(R.layout.fragment_stats) {
     private lateinit var tvAvgAmount: TextView
     private lateinit var tvGoalRate: TextView
     private lateinit var tvBestStreak: TextView
+    private lateinit var tvSummaryPeriod: TextView
     private lateinit var monthCalendar: MonthCalendar
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
@@ -60,12 +62,13 @@ class StatsFragment : Fragment(R.layout.fragment_stats) {
         tvAvgAmount = view.findViewById(R.id.tvAvgAmount)
         tvGoalRate = view.findViewById(R.id.tvGoalRate)
         tvBestStreak = view.findViewById(R.id.tvBestStreak)
+        tvSummaryPeriod = view.findViewById(R.id.tvSummaryPeriod)
         monthCalendar = MonthCalendar(layoutMonthContainer, viewLifecycleOwner.lifecycleScope)
 
         setupTabListener()
-        loadAndRenderStats()
     }
 
+    // 처음 열 때도 onResume이 불리므로 여기서만 읽음
     override fun onResume() {
         super.onResume()
         loadAndRenderStats()
@@ -135,7 +138,7 @@ class StatsFragment : Fragment(R.layout.fragment_stats) {
 
             renderDailyChart(todayRecords)
             renderWeeklyChart(today, weekTotals, profile.goalMl)
-            renderSummaryCards(allResults)
+            renderSummaryCards(allResults, today)
             monthCalendar.render()
             updateVisibleTab(tabStatsMode.selectedTabPosition)
         }
@@ -251,19 +254,22 @@ class StatsFragment : Fragment(R.layout.fragment_stats) {
         }
     }
 
-    private fun renderSummaryCards(allResults: List<DayResult>) {
-        val recordedDays = allResults.size
-        val avgAmount = allResults.sumOf { it.totalMl } / recordedDays
+    private fun renderSummaryCards(allResults: List<DayResult>, today: LocalDate) {
+        // 기간 = 첫 기록일 ~ 오늘. 기록 없는 날도 0mL·미달성으로 셈 (기록한 날만 세면 달성률이 부풀려짐)
+        val firstDay = LocalDate.parse(allResults.minOf { it.date })
+        val days = (ChronoUnit.DAYS.between(firstDay, today) + 1).toInt()
+        val avgAmount = allResults.sumOf { it.totalMl } / days
 
         // 달성 = 그날 목표 기준 (숲의 나무 수와 같음)
         val achievedDates = allResults.filter { it.achieved }.map { LocalDate.parse(it.date) }.sorted()
-        val goalRate = (achievedDates.size * 100.0 / recordedDays).roundToInt()
+        val goalRate = (achievedDates.size * 100.0 / days).roundToInt()
 
         val bestStreak = calculateBestStreak(achievedDates)
 
         tvAvgAmount.text = "%,d mL".format(avgAmount)
         tvGoalRate.text = "${goalRate}%"
         tvBestStreak.text = "${bestStreak}일"
+        tvSummaryPeriod.text = "전체 기간 기준: 첫 기록(${firstDay.monthValue}월 ${firstDay.dayOfMonth}일)부터 오늘까지 ${days}일, 기록 없는 날 포함"
     }
 
     private fun calculateBestStreak(sortedAchievedDates: List<LocalDate>): Int {

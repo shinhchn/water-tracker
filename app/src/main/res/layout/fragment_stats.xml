@@ -132,7 +132,7 @@
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="평균 섭취량"
+                            android:text="하루 평균"
                             android:textColor="#757575"
                             android:textSize="12sp" />
 
@@ -218,6 +218,16 @@
                     </LinearLayout>
                 </com.google.android.material.card.MaterialCardView>
             </LinearLayout>
+
+            <!-- 카드 3개는 탭과 상관없이 전체 기간 값 → 기준을 적어 둠 -->
+            <TextView
+                android:id="@+id/tvSummaryPeriod"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:gravity="center"
+                android:textColor="#757575"
+                android:textSize="12sp" />
         </LinearLayout>
     </ScrollView>
 </LinearLayout>

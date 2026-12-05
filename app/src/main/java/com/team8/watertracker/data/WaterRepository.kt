@@ -37,6 +37,9 @@ class WaterRepository(context: Context) {
     suspend fun dayResults(from: String, to: String): List<DayResult> =
         toDayResults(waterDao.dailyTotals(from, to), waterDao.goalsBetween(from, to), currentGoal(), today())
 
+    /** 오늘 목표를 채웠는지 (채웠으면 물 알림 안 보냄) */
+    suspend fun todayAchieved(): Boolean = dayResults(today(), today()).any { it.achieved }
+
     /** 오늘 마신 양 합계 (mL) */
     suspend fun todayTotal(): Int = waterDao.totalOn(today())
 
