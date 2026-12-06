@@ -52,15 +52,32 @@ class SettingsFragment : Fragment(R.layout.fragment_settings) {
     }
 
     // ===== 알림 설정 =====
-    // 알림 권한은 알림을 켤 때 물어봄. 거절해도 앱은 그대로 쓰고 알림만 안 옴 → 상태 줄로 안내
+    // 알림 권한은 처음 프로필을 저장할 때(알림이 기본으로 켜져 있으므로), 그리고 알림을 켤 때 물어봄.
+    // 거절해도 앱은 그대로 쓰고 알림만 안 옴 → 상태 줄로 안내
+    private var afterPermission: ((granted: Boolean) -> Unit)? = null
     private val notificationPermission =
-        registerForActivityResult(ActivityResultContracts.RequestPermission()) { showPermissionStatus() }
+        registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+            showPermissionStatus()
+            afterPermission?.invoke(granted)
+            afterPermission = null
+        }
 
-    private fun askNotificationPermission() {
-        if (Build.VERSION.SDK_INT >= 33 &&
-            ContextCompat.checkSelfPermission(requireContext(), Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
-        ) notificationPermission.launch(Manifest.permission.POST_NOTIFICATIONS)
+    private fun needsPermission() = Build.VERSION.SDK_INT >= 33 &&
+        ContextCompat.checkSelfPermission(requireContext(), Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
+
+    /** 알림 권한을 물어보고 답을 받으면 then 실행 (이미 있거나 Android 12 이하면 바로 실행) */
+    private fun askNotificationPermission(then: (granted: Boolean) -> Unit = {}) {
+        if (needsPermission()) {
+            afterPermission = then
+            notificationPermission.launch(Manifest.permission.POST_NOTIFICATIONS)
+        } else {
+            then(true)
+        }
     }
+
+    private fun openAppNotificationSettings() = startActivity(
+        Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE, requireContext().packageName)
+    )
 
     private fun showPermissionStatus() {
         val status = view?.findViewById<TextView>(R.id.tvAlarmPermission) ?: return
@@ -70,11 +87,17 @@ class SettingsFragment : Fragment(R.layout.fragment_settings) {
 
     private fun setUpAlarms(view: View) {
         val section = view.findViewById<LinearLayout>(R.id.alarmSection)
-        // 두 번 거절하면 권한 창이 더 안 뜨므로, 앱 알림 설정 화면으로 보냄
+        // 상태 줄: 먼저 권한 창을 띄우고, 두 번 거절해서 창이 더 안 뜨면(또는 권한은 있는데 알림을 꺼 뒀으면) 앱 알림 설정 화면으로
         view.findViewById<TextView>(R.id.tvAlarmPermission).setOnClickListener {
-            startActivity(
-                Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE, requireContext().packageName)
-            )
+            if (needsPermission()) {
+                askNotificationPermission { granted ->
+                    if (!granted && !shouldShowRequestPermissionRationale(Manifest.permission.POST_NOTIFICATIONS)) {
+                        openAppNotificationSettings()
+                    }
+                }
+            } else {
+                openAppNotificationSettings()
+            }
         }
         val repo = WaterRepository(requireContext())
         val timeFormat = DateTimeFormatter.ofPattern("a h시", Locale.KOREAN) // 오전 9시, 오후 6시
@@ -139,11 +162,14 @@ class SettingsFragment : Fragment(R.layout.fragment_settings) {
                 "저장했어요! 하루 목표는 ${profile.goalMl}mL예요",
                 Toast.LENGTH_SHORT
             ).show()
-            // 최초 실행에서 저장했으면 바로 홈 화면으로 이동
+            // 최초 실행에서 저장했으면 알림 권한을 물어본 뒤 홈 화면으로 이동
+            // (알림 4개가 기본으로 켜져 있어서, 여기서 안 물어보면 Android 13 이상에선 알림이 아예 안 옴)
             if (isFirstRun) {
                 isFirstRun = false
-                requireActivity().findViewById<BottomNavigationView>(R.id.bottomNav)
-                    .selectedItemId = R.id.navHome
+                askNotificationPermission {
+                    requireActivity().findViewById<BottomNavigationView>(R.id.bottomNav)
+                        .selectedItemId = R.id.navHome
+                }
             }
         }
     }
