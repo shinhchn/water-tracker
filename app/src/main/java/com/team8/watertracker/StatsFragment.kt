@@ -276,7 +276,8 @@ data class StatsSummary(val firstDay: LocalDate, val days: Int, val avgMl: Int, 
 /** results는 기록 있는 날만, 비어 있으면 안 됨. 달성 = 그날 목표 기준 (숲의 나무 수와 같음) */
 fun summarize(results: List<DayResult>, today: LocalDate): StatsSummary {
     val firstDay = LocalDate.parse(results.minOf { it.date })
-    val days = (ChronoUnit.DAYS.between(firstDay, today) + 1).toInt()
+    // 기록이 오늘보다 뒤(폰 날짜를 되돌림)여도 0으로 나누지 않게. 통계 화면은 오늘까지만 넘기지만 함수 자체도 안전하게
+    val days = (ChronoUnit.DAYS.between(firstDay, today) + 1).toInt().coerceAtLeast(1)
     val achievedDates = results.filter { it.achieved }.map { LocalDate.parse(it.date) }.sorted()
     var best = 0
     var current = 0
