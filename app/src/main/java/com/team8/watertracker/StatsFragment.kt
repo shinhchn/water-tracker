@@ -18,7 +18,6 @@ import com.github.mikephil.charting.data.BarEntry
 import com.github.mikephil.charting.formatter.IndexAxisValueFormatter
 import com.google.android.material.card.MaterialCardView
 import com.google.android.material.tabs.TabLayout
-import com.team8.watertracker.data.DailyTotal
 import com.team8.watertracker.data.DayResult
 import com.team8.watertracker.data.ProfileStore
 import com.team8.watertracker.data.WaterRecord
@@ -97,7 +96,7 @@ class StatsFragment : Fragment(R.layout.fragment_stats) {
             }
             TAB_WEEKLY -> {
                 cardChart.visibility = View.VISIBLE
-                tvChartTitle.text = "최근 7일 섭취량 (mL)"
+                tvChartTitle.text = "최근 7일 섭취량 (mL) · 초록 = 목표 달성"
                 barChartDaily.visibility = View.GONE
                 barChartWeekly.visibility = View.VISIBLE
                 layoutMonthContainer.visibility = View.GONE
@@ -125,7 +124,7 @@ class StatsFragment : Fragment(R.layout.fragment_stats) {
 
         viewLifecycleOwner.lifecycleScope.launch {
             val todayRecords = repo.recordsOn(todayKey)
-            val weekTotals = repo.dailyTotals(weekStart, todayKey)
+            val weekResults = repo.dayResults(weekStart, todayKey) // 숲과 같은 기준으로 달성 판정
             val allResults = repo.dayResults(WaterRepository.ALL_FROM, todayKey) // 숲과 같은 기준
 
             if (allResults.isEmpty()) {
@@ -137,8 +136,8 @@ class StatsFragment : Fragment(R.layout.fragment_stats) {
             scrollStatsContent.visibility = View.VISIBLE
 
             renderDailyChart(todayRecords)
-            renderWeeklyChart(today, weekTotals, profile.goalMl)
-            renderSummaryCards(allResults, today)
+            renderWeeklyChart(today, weekResults, ProfileStore(requireContext()).todayGoal())
+            renderSummaryCards(summarize(allResults, today))
             monthCalendar.render()
             updateVisibleTab(tabStatsMode.selectedTabPosition)
         }
@@ -195,24 +194,27 @@ class StatsFragment : Fragment(R.layout.fragment_stats) {
 
     private fun renderWeeklyChart(
         today: LocalDate,
-        weekTotals: List<DailyTotal>,
+        weekResults: List<DayResult>,
         goalMl: Int,
     ) {
-        val totalByDate = weekTotals.associate { it.date to it.totalMl }
+        val resultByDate = weekResults.associateBy { it.date }
         val dayFormatter = DateTimeFormatter.ofPattern("MM/dd")
 
         val entries = mutableListOf<BarEntry>()
         val labels = mutableListOf<String>()
+        val colors = mutableListOf<Int>()
 
         for (i in 0..6) {
             val date = today.minusDays((6 - i).toLong())
-            val amount = totalByDate[date.toKey()] ?: 0
-            entries.add(BarEntry(i.toFloat(), amount.toFloat()))
+            val result = resultByDate[date.toKey()]
+            entries.add(BarEntry(i.toFloat(), (result?.totalMl ?: 0).toFloat()))
+            // 그날 목표(지난날은 그때 목표)로 달성한 날만 초록 → 숲의 나무와 같음
+            colors.add(Color.parseColor(if (result?.achieved == true) "#4CAF50" else "#2196F3"))
             labels.add(date.format(dayFormatter))
         }
 
         val dataSet = BarDataSet(entries, "일별 섭취량").apply {
-            color = Color.parseColor("#2196F3")
+            setColors(colors)
             valueTextSize = 10f
         }
 
@@ -238,7 +240,7 @@ class StatsFragment : Fragment(R.layout.fragment_stats) {
                 axisMaximum = if (yMax > 0f) yMax else 2000f
                 removeAllLimitLines()
                 if (goalMl > 0) {
-                    val limitLine = LimitLine(goalMl.toFloat(), "목표 ${goalMl}mL").apply {
+                    val limitLine = LimitLine(goalMl.toFloat(), "오늘 목표 ${goalMl}mL").apply {
                         lineWidth = 2f
                         lineColor = Color.parseColor("#E53935")
                         enableDashedLine(10f, 8f, 0f)
@@ -254,38 +256,11 @@ class StatsFragment : Fragment(R.layout.fragment_stats) {
         }
     }
 
-    private fun renderSummaryCards(allResults: List<DayResult>, today: LocalDate) {
-        // 기간 = 첫 기록일 ~ 오늘. 기록 없는 날도 0mL·미달성으로 셈 (기록한 날만 세면 달성률이 부풀려짐)
-        val firstDay = LocalDate.parse(allResults.minOf { it.date })
-        val days = (ChronoUnit.DAYS.between(firstDay, today) + 1).toInt()
-        val avgAmount = allResults.sumOf { it.totalMl } / days
-
-        // 달성 = 그날 목표 기준 (숲의 나무 수와 같음)
-        val achievedDates = allResults.filter { it.achieved }.map { LocalDate.parse(it.date) }.sorted()
-        val goalRate = (achievedDates.size * 100.0 / days).roundToInt()
-
-        val bestStreak = calculateBestStreak(achievedDates)
-
-        tvAvgAmount.text = "%,d mL".format(avgAmount)
-        tvGoalRate.text = "${goalRate}%"
-        tvBestStreak.text = "${bestStreak}일"
-        tvSummaryPeriod.text = "전체 기간 기준: 첫 기록(${firstDay.monthValue}월 ${firstDay.dayOfMonth}일)부터 오늘까지 ${days}일, 기록 없는 날 포함"
-    }
-
-    private fun calculateBestStreak(sortedAchievedDates: List<LocalDate>): Int {
-        if (sortedAchievedDates.isEmpty()) return 0
-
-        var best = 1
-        var current = 1
-        for (i in 1 until sortedAchievedDates.size) {
-            if (sortedAchievedDates[i - 1].plusDays(1) == sortedAchievedDates[i]) {
-                current++
-                if (current > best) best = current
-            } else {
-                current = 1
-            }
-        }
-        return best
+    private fun renderSummaryCards(summary: StatsSummary) {
+        tvAvgAmount.text = "%,d mL".format(summary.avgMl)
+        tvGoalRate.text = "${summary.goalRate}%"
+        tvBestStreak.text = "${summary.bestStreak}일"
+        tvSummaryPeriod.text = "전체 기간 기준: 첫 기록(${summary.firstDay.monthValue}월 ${summary.firstDay.dayOfMonth}일)부터 오늘까지 ${summary.days}일, 기록 없는 날 포함"
     }
 
     private companion object {
@@ -293,4 +268,27 @@ class StatsFragment : Fragment(R.layout.fragment_stats) {
         const val TAB_WEEKLY = 1
         const val TAB_MONTHLY = 2
     }
+}
+
+/** 통계 카드 3개 값. 기간 = 첫 기록일 ~ 오늘, 기록 없는 날도 0mL·미달성으로 셈 (기록한 날만 세면 달성률이 부풀려짐) */
+data class StatsSummary(val firstDay: LocalDate, val days: Int, val avgMl: Int, val goalRate: Int, val bestStreak: Int)
+
+/** results는 기록 있는 날만, 비어 있으면 안 됨. 달성 = 그날 목표 기준 (숲의 나무 수와 같음) */
+fun summarize(results: List<DayResult>, today: LocalDate): StatsSummary {
+    val firstDay = LocalDate.parse(results.minOf { it.date })
+    val days = (ChronoUnit.DAYS.between(firstDay, today) + 1).toInt()
+    val achievedDates = results.filter { it.achieved }.map { LocalDate.parse(it.date) }.sorted()
+    var best = 0
+    var current = 0
+    achievedDates.forEachIndexed { i, date ->
+        current = if (i > 0 && achievedDates[i - 1].plusDays(1) == date) current + 1 else 1
+        best = maxOf(best, current)
+    }
+    return StatsSummary(
+        firstDay = firstDay,
+        days = days,
+        avgMl = results.sumOf { it.totalMl } / days,
+        goalRate = (achievedDates.size * 100.0 / days).roundToInt(),
+        bestStreak = best,
+    )
 }

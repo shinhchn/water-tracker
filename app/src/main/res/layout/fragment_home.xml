@@ -187,6 +187,7 @@
                 android:layout_marginEnd="6dp"
                 android:layout_weight="1"
                 android:text="+50 mL"
+                android:textAllCaps="false"
                 android:textColor="@color/blue_primary"
                 app:cornerRadius="16dp"
                 app:strokeColor="@color/blue_primary" />
@@ -199,6 +200,7 @@
                 android:layout_marginHorizontal="6dp"
                 android:layout_weight="1"
                 android:text="+100 mL"
+                android:textAllCaps="false"
                 android:textColor="@color/blue_primary"
                 app:cornerRadius="16dp"
                 app:strokeColor="@color/blue_primary" />
@@ -211,6 +213,7 @@
                 android:layout_marginStart="6dp"
                 android:layout_weight="1"
                 android:text="+200 mL"
+                android:textAllCaps="false"
                 android:textColor="@color/blue_primary"
                 app:cornerRadius="16dp"
                 app:strokeColor="@color/blue_primary" />

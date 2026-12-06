@@ -13,10 +13,12 @@
         android:roundIcon="@mipmap/ic_launcher_round"
         android:supportsRtl="true"
         android:theme="@style/Theme.WaterTracker">
-        <!-- 키보드가 올라오면 화면을 줄이지 않고 밀어 올림 (하단 탭이 입력칸 위로 겹치지 않게) -->
+        <!-- 키보드가 올라오면 화면을 줄이지 않고 밀어 올림 (하단 탭이 입력칸 위로 겹치지 않게).
+             세로 고정: 돌리면 통계 탭·권한 창 결과가 초기화돼서 -->
         <activity
             android:name=".MainActivity"
             android:exported="true"
+            android:screenOrientation="portrait"
             android:windowSoftInputMode="adjustPan">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />

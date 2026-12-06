@@ -46,4 +46,22 @@ class ForestTest {
         val r = days(LocalDate.of(2026, 11, 1), today, skip = LocalDate.of(2026, 11, 9))
         assertEquals(Celebration.SMALL_FOREST, celebrationFor(r, today)) // 숲 완성은 아니고 11/10~30 = 21일 연속
     }
+
+    // ---- 축하 창 판정 (하루 한 번) ----
+    @Test fun celebrateWhenThisRecordCrossesGoal() =
+        assertEquals(true, shouldCelebrate(1900, 200, 2100, lastCelebrated = null, today = "2026-12-06"))
+
+    @Test fun noCelebrationWhenAlreadyOverGoal() =
+        assertEquals(false, shouldCelebrate(2100, 200, 2100, lastCelebrated = null, today = "2026-12-06"))
+
+    @Test fun noCelebrationWhenStillUnderGoal() =
+        assertEquals(false, shouldCelebrate(1700, 200, 2100, lastCelebrated = null, today = "2026-12-06"))
+
+    @Test fun onlyOncePerDayEvenAfterUndo() {
+        assertEquals(false, shouldCelebrate(1900, 200, 2100, lastCelebrated = "2026-12-06", today = "2026-12-06"))
+        assertEquals(true, shouldCelebrate(1900, 200, 2100, lastCelebrated = "2026-12-05", today = "2026-12-06"))
+    }
+
+    @Test fun noCelebrationWithoutGoal() =
+        assertEquals(false, shouldCelebrate(0, 200, 0, lastCelebrated = null, today = "2026-12-06"))
 }

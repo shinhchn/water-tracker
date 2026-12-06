@@ -22,6 +22,7 @@ import com.team8.watertracker.data.Celebration
 import com.team8.watertracker.data.ProfileStore
 import com.team8.watertracker.data.WaterRepository
 import com.team8.watertracker.data.paceTarget
+import com.team8.watertracker.data.shouldCelebrate
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
@@ -30,6 +31,7 @@ import java.text.NumberFormat
 import java.time.LocalDate
 import java.time.LocalTime
 import java.util.Locale
+import kotlin.math.abs
 import kotlin.math.max
 import kotlin.math.roundToInt
 
@@ -113,9 +115,7 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
             val justPlanted = saveMutex.withLock {
                 val before = repository.todayTotal()
                 repository.addRecord(amountMl)
-                // 이번 기록으로 오늘 목표를 막 채웠고, 오늘 아직 축하 안 했으면 (되돌렸다 다시 채워도 하루 한 번)
-                (goalMl > 0 && before < goalMl && before + amountMl >= goalMl &&
-                    prefs.getString(KEY_CELEBRATED, null) != today)
+                shouldCelebrate(before, amountMl, goalMl, prefs.getString(KEY_CELEBRATED, null), today)
                     .also { if (it) prefs.edit { putString(KEY_CELEBRATED, today) } }
             }
             amountInput.text?.clear()
@@ -253,6 +253,7 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
                 encouragement.text = when {
                     achieved -> getString(R.string.home_encouragement_achieved)
                     paceMl == 0 -> getString(R.string.home_encouragement)
+                    abs(todayMl - paceMl) < PACE_EVEN_ML -> getString(R.string.home_pace_even, number.format(paceMl))
                     todayMl >= paceMl -> getString(R.string.home_pace_ahead, number.format(paceMl), number.format(todayMl - paceMl))
                     else -> getString(R.string.home_pace_behind, number.format(paceMl), number.format(paceMl - todayMl))
                 }
@@ -291,6 +292,7 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
         const val TILT_DEGREES = -45f // 반시계 방향 → 왼쪽 꼭지가 나무 쪽으로 내려감
         const val DROP_COUNT = 6
         const val PREFS = "home"
+        const val PACE_EVEN_ML = 50 // 페이스와 이만큼 안쪽이면 "페이스대로"
         const val KEY_CELEBRATED = "celebratedDate" // 축하 창을 띄운 날
     }
 }

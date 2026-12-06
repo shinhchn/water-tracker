@@ -20,6 +20,7 @@
     <string name="home_no_goal">설정에서 하루 목표량을 먼저 정해 주세요</string>
     <string name="home_encouragement">한 잔씩 천천히 시작해 봐요!</string>
     <string name="home_pace_ahead">⏱ 지금 페이스 %1$smL · %2$smL 앞서는 중 👍</string>
+    <string name="home_pace_even">⏱ 지금 페이스 %1$smL · 페이스대로 가는 중 👍</string>
     <string name="home_pace_behind">⏱ 지금 페이스 %1$smL · %2$smL 뒤처졌어요</string>
     <string name="home_exercise_off">🏃 오늘 운동했어요 (+500mL)</string>
     <string name="home_exercise_on">🏃 운동한 날 · 목표 +500mL ✓</string>

@@ -23,6 +23,10 @@ fun toDayResults(totals: List<DailyTotal>, savedGoals: List<DayGoal>, currentGoa
 
 enum class Celebration { FOREST_COMPLETE, PERFECT_WEEK, SMALL_FOREST, PLANTED }
 
+/** 이번 기록으로 오늘 목표를 막 넘었고, 오늘 아직 축하 안 했으면 축하 (되돌렸다 다시 채워도 하루 한 번) */
+fun shouldCelebrate(beforeMl: Int, addedMl: Int, goalMl: Int, lastCelebrated: String?, today: String): Boolean =
+    goalMl > 0 && beforeMl < goalMl && beforeMl + addedMl >= goalMl && lastCelebrated != today
+
 /** 오늘 목표를 막 채웠을 때 띄울 축하 (해당하는 것 중 가장 큰 것 하나) */
 fun celebrationFor(results: List<DayResult>, today: LocalDate): Celebration {
     val achieved = results.filter { it.achieved }.map { it.date }.toSet()
