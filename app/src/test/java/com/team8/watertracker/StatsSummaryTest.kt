@@ -30,6 +30,12 @@ class StatsSummaryTest {
 
     @Test fun bestStreak() = assertEquals(2, summary.bestStreak)
 
+    @Test fun recordAfterTodayDoesNotDivideByZero() {
+        val future = summarize(listOf(DayResult("2026-12-10", 500, 2000)), today) // 폰 날짜를 되돌린 경우
+        assertEquals(1, future.days)
+        assertEquals(500, future.avgMl)
+    }
+
     @Test fun singleDay() {
         val one = summarize(listOf(DayResult("2026-12-06", 300, 2000)), today)
         assertEquals(1, one.days)
