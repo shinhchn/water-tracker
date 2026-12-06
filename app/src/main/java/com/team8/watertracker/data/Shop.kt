@@ -23,6 +23,12 @@ enum class Animal(val emoji: String, val label: String, val price: Int, val face
     val labelWithObject get() = label + if ((label.last() - '가') % 28 != 0) "을" else "를"
 }
 
+/** 한 번에 숲에 둘 수 있는 동물 수. 나머지는 보관함 */
+const val FOREST_CAPACITY = 30
+
+/** 가진 동물 한 마리 (숲에 있는지, 보관함에 있는지) */
+data class Pet(val animal: Animal, val inForest: Boolean)
+
 const val TREE_APPLES = 3
 const val STREAK_BONUS_DAYS = 7
 const val STREAK_BONUS_APPLES = 5

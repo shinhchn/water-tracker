@@ -35,8 +35,23 @@ class ForestDaoTest {
         dao.insertGrants(listOf(AppleGrant("2026-12-06", AppleGrant.TREE, 10)))
         // 사과 10개로 6짜리를 동시에 5번 사려고 함 → 1번만 성공
         val results = List(5) { async(Dispatchers.IO) { dao.buy(OwnedAnimal(kind = "RABBIT", boughtDate = "2026-12-06", price = 6)) } }.awaitAll()
-        assertEquals(1, results.count { it })
+        assertEquals(1, results.count { it != null })
         assertEquals(4, dao.appleBalance())
         assertEquals(1, dao.animals().size)
+    }
+
+    @Test fun forestHoldsAtMost30RestGoToStorage() = runBlocking {
+        dao.insertGrants(listOf(AppleGrant("2026-12-06", AppleGrant.DEBUG, 1000)))
+        val rabbit = OwnedAnimal(kind = "RABBIT", boughtDate = "2026-12-06", price = 6)
+        val placed = List(FOREST_CAPACITY + 1) { dao.buy(rabbit) }
+        assertEquals(List(FOREST_CAPACITY) { true } + false, placed) // 31번째는 보관함
+        assertEquals(FOREST_CAPACITY, dao.countInForest())
+
+        assertEquals(false, dao.move("RABBIT", toForest = true)) // 꽉 차서 못 넣음
+        assertEquals(true, dao.move("RABBIT", toForest = false)) // 한 마리 빼고
+        assertEquals(true, dao.move("RABBIT", toForest = true)) // 보관함에서 넣기
+        assertEquals(false, dao.move("FOX", toForest = false)) // 없는 동물
+        assertEquals(FOREST_CAPACITY, dao.countInForest())
+        assertEquals(FOREST_CAPACITY + 1, dao.animals().size)
     }
 }

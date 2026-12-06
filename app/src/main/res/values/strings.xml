@@ -49,8 +49,15 @@
     <string name="forest_stats">🍎 %1$d개   🔥 %2$d일 연속   🌳 %3$d그루</string>
     <string name="forest_empty">목표를 채운 날마다 여기에 나무가 한 그루씩 자라요 🌱</string>
     <string name="forest_no_animals">상점에서 사과로 동물을 데려올 수 있어요</string>
-    <string name="forest_family">숲 식구 %1$d마리 · 동물을 누르면 인사해요</string>
-    <string name="forest_family_many">숲 식구 %1$d마리 · 지금은 %2$d마리가 나와서 놀아요</string>
+    <string name="forest_family">숲 식구 %1$d/%2$d마리 · 동물을 누르면 인사해요</string>
+    <string name="forest_family_stored">숲 식구 %1$d/%2$d마리 · 보관함 %3$d마리</string>
+    <string name="forest_members">🎒 숲 식구 바꾸기</string>
+    <string name="members_title">숲 식구 바꾸기</string>
+    <string name="members_header">숲에 %1$d/%2$d마리 · 빼면 보관함으로 가요</string>
+    <string name="members_counts">숲 %1$d · 보관함 %2$d</string>
+    <string name="members_out">빼기</string>
+    <string name="members_in">넣기</string>
+    <string name="members_done">완료</string>
     <string name="forest_area_content">내 숲: 나무 %1$d그루, 동물 %2$d마리</string>
     <string-array name="forest_animal_lines">
         <item>오늘 물 마셨어?</item>
@@ -63,7 +70,7 @@
     <string name="shop_title">상점</string>
     <string name="shop_subtitle">목표를 채운 날마다 사과를 받아요. 사과로 숲에 살 동물을 데려와요</string>
     <string name="shop_apples">🍎 %1$d개</string>
-    <string name="shop_info">🍎 %1$d · 내 숲에 %2$d마리</string>
+    <string name="shop_info">🍎 %1$d · %2$d마리 있어요</string>
     <string name="shop_short">사과 %1$d개 더 필요해요</string>
     <string name="shop_buy">데려오기</string>
     <string name="shop_confirm">%1$s %2$s 사과 %3$d개로 데려갈까요?</string>
@@ -72,6 +79,8 @@
     <string name="shop_not_enough">사과가 모자라요</string>
     <string name="shop_bought_title">내 숲으로 데려갔어요!</string>
     <string name="shop_bought_message">%1$s %2$s 한 마리가 숲 식구가 됐어요</string>
+    <string name="shop_bought_stored_title">보관함에 넣었어요</string>
+    <string name="shop_bought_stored_message">숲이 꽉 차서(%3$d마리) %1$s %2$s 한 마리는 보관함에서 기다려요. 내 숲 › 숲 식구 바꾸기에서 넣을 수 있어요</string>
     <string name="shop_go_forest">내 숲으로 가기</string>
     <string name="shop_keep_browsing">더 둘러보기</string>
 </resources>

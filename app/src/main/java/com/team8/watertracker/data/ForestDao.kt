@@ -26,12 +26,33 @@ abstract class ForestDao {
     @Insert
     abstract suspend fun insertAnimal(animal: OwnedAnimal)
 
-    /** 사과 확인 → 저장을 한 트랜잭션으로: 빠르게 연달아 사도 사과가 음수가 안 됨. 모자라면 false */
+    @Query("SELECT COUNT(*) FROM owned_animal WHERE inForest = 1")
+    abstract suspend fun countInForest(): Int
+
+    /**
+     * 사과 확인 → 저장을 한 트랜잭션으로: 빠르게 연달아 사도 사과가 음수가 안 되고 숲이 30마리를 안 넘음.
+     * 사과가 모자라면 null, 샀으면 숲에 들어갔는지(false = 숲이 꽉 차서 보관함)
+     */
     @Transaction
-    open suspend fun buy(animal: OwnedAnimal): Boolean {
-        if (appleBalance() < animal.price) return false
-        insertAnimal(animal)
-        return true
+    open suspend fun buy(animal: OwnedAnimal): Boolean? {
+        if (appleBalance() < animal.price) return null
+        val toForest = countInForest() < FOREST_CAPACITY
+        insertAnimal(animal.copy(inForest = toForest))
+        return toForest
+    }
+
+    /** 그 종류 중 반대편(숲 ↔ 보관함)에 있는 가장 먼저 산 한 마리를 옮김. 옮긴 수(0 또는 1) */
+    @Query(
+        "UPDATE owned_animal SET inForest = :toForest WHERE id = " +
+            "(SELECT id FROM owned_animal WHERE kind = :kind AND inForest != :toForest ORDER BY id LIMIT 1)"
+    )
+    abstract suspend fun moveOne(kind: String, toForest: Boolean): Int
+
+    /** 보관함 → 숲(toForest) 또는 숲 → 보관함으로 한 마리. 숲이 꽉 찼거나 옮길 동물이 없으면 false */
+    @Transaction
+    open suspend fun move(kind: String, toForest: Boolean): Boolean {
+        if (toForest && countInForest() >= FOREST_CAPACITY) return false
+        return moveOne(kind, toForest) > 0
     }
 
     @Query("DELETE FROM apple_grant")

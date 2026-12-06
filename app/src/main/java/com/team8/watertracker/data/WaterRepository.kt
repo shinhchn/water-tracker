@@ -78,13 +78,17 @@ class WaterRepository(context: Context) {
 
     suspend fun appleBalance(): Int = forestDao.appleBalance()
 
-    /** 산 동물들 (같은 동물 여러 마리면 여러 번), 산 순서 */
-    suspend fun ownedAnimals(): List<Animal> =
-        forestDao.animals().mapNotNull { owned -> Animal.entries.find { it.name == owned.kind } }
+    /** 가진 동물 전부 (같은 동물 여러 마리면 여러 번, 숲/보관함 표시), 산 순서 */
+    suspend fun ownedAnimals(): List<Pet> = forestDao.animals().mapNotNull { owned ->
+        Animal.entries.find { it.name == owned.kind }?.let { Pet(it, owned.inForest) }
+    }
 
-    /** 사과가 모자라면 false */
-    suspend fun buyAnimal(animal: Animal): Boolean =
+    /** 사과가 모자라면 null, 샀으면 숲에 들어갔는지 (false = 숲이 꽉 차서 보관함으로) */
+    suspend fun buyAnimal(animal: Animal): Boolean? =
         forestDao.buy(OwnedAnimal(kind = animal.name, boughtDate = today(), price = animal.price))
+
+    /** 보관함 ↔ 숲 한 마리 옮기기. 숲이 꽉 찼거나 옮길 동물이 없으면 false */
+    suspend fun moveAnimal(animal: Animal, toForest: Boolean): Boolean = forestDao.move(animal.name, toForest)
 
     /** 디버그용 (발표 시연): 사과 100개 */
     suspend fun addDebugApples() =
