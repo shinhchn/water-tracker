@@ -18,6 +18,7 @@ import androidx.core.widget.doAfterTextChanged
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.lifecycleScope
 import com.google.android.material.button.MaterialButton
+import com.team8.watertracker.data.AppleGrant
 import com.team8.watertracker.data.Celebration
 import com.team8.watertracker.data.ProfileStore
 import com.team8.watertracker.data.WaterRepository
@@ -129,8 +130,9 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
             renderHome(animate = true, treeDelayMs = WATER_LANDS_MS)
             // 숲에 나무 심기 축하 (듀오링고식). 다 자란 걸 보여 준 다음에 (코루틴이라 화면을 떠나면 같이 취소됨)
             if (justPlanted) {
+                repository.settleApples() // 오늘 사과 받기 (화면을 바로 떠나도 받도록 기다리기 전에)
                 delay(WATER_LANDS_MS + GROW_MS)
-                showCelebration(repository.celebration(), repository.currentStreak())
+                showCelebration(repository.celebration(), repository.currentStreak(), repository.applesOn(today))
             }
         }
     }
@@ -174,7 +176,7 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
         }
     }
 
-    private fun showCelebration(kind: Celebration, streak: Int) {
+    private fun showCelebration(kind: Celebration, streak: Int, apples: List<AppleGrant>) {
         val (title, message) = when (kind) {
             Celebration.FOREST_COMPLETE ->
                 getString(R.string.forest_complete_title) to getString(R.string.forest_complete_message, LocalDate.now().monthValue)
@@ -182,10 +184,13 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
             Celebration.SMALL_FOREST -> getString(R.string.forest_small_title) to getString(R.string.forest_small_message, streak)
             Celebration.PLANTED -> getString(R.string.forest_planted_title) to getString(R.string.forest_planted_message)
         }
+        val appleLines = apples.sortedBy { it.kind == AppleGrant.STREAK }.joinToString("\n") {
+            getString(if (it.kind == AppleGrant.STREAK) R.string.apples_streak_bonus else R.string.apples_tree, it.apples)
+        }
         val density = resources.displayMetrics.density
         AlertDialog.Builder(requireContext())
             .setTitle(title)
-            .setMessage(message)
+            .setMessage(if (appleLines.isEmpty()) message else "$message\n\n$appleLines")
             .setView(ImageView(requireContext()).apply {
                 setImageResource(R.drawable.tree_4)
                 contentDescription = getString(R.string.forest_planted_title)
