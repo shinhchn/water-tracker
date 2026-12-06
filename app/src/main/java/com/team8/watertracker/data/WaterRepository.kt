@@ -43,9 +43,6 @@ class WaterRepository(context: Context) {
     /** 특정 날짜의 기록 목록 (시간순). date = "2026-11-26" */
     suspend fun recordsOn(date: String): List<WaterRecord> = waterDao.recordsOn(date)
 
-    /** 기간별 하루 합계 (from~to 포함). 기록 없는 날은 빠짐 */
-    suspend fun dailyTotals(from: String, to: String): List<DailyTotal> = waterDao.dailyTotals(from, to)
-
     /** 되돌리기: 오늘 마지막 기록 1개 삭제. 지울 게 없으면 false */
     suspend fun undoLastToday(): Boolean {
         val last = waterDao.lastOn(today()) ?: return false

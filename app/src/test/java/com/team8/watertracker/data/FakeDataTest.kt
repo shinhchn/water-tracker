@@ -18,7 +18,7 @@ class FakeDataTest {
     @Test fun mixesEmptyLowAndHighDays() {
         assertTrue("기록 없는 날", totals.size < 30)
         assertTrue("미달성 날", totals.values.any { it < 1500 })
-        assertTrue("달성 날", totals.values.any { it >= 2000 })
+        assertTrue("달성 날", totals.values.count { it >= 2350 } >= 10) // 새 목표 공식에서도 숲이 차 보이게
     }
 
     @Test fun sameDataEveryTime() = assertEquals(records, fakeRecords(today))

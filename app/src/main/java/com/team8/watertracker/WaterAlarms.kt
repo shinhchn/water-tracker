@@ -34,8 +34,9 @@ object WaterAlarms {
     private const val CHANNEL_ID = "water_reminder"
     private const val NOTIFICATION_ID = 1 // 일부러 하나: 새 알림이 안 본 이전 알림을 대체해서 쌓이지 않게
 
-    // shortcut: 정확한 시각 알람은 Android 14부터 사용자가 따로 허용해야 해서 10분 창 안에서 울리게 함
-    //           (최대 10분 늦을 수 있음). 정각이 꼭 필요하면 SCHEDULE_EXACT_ALARM + setExact로 바꿀 것
+    // shortcut: 정확한 시각 알람은 Android 14부터 사용자가 따로 허용해야 해서 10분 창 안에서 울리게 함.
+    //           보통 최대 10분 늦지만, 폰이 오래 가만히 있어 절전(Doze) 상태면 다음에 깨어날 때까지(수십 분 이상) 밀릴 수 있음.
+    //           정각이 꼭 필요하면 SCHEDULE_EXACT_ALARM + setExactAndAllowWhileIdle로 바꿀 것
     private const val WINDOW_MS = 10 * 60 * 1000L
 
     fun schedule(context: Context, hour: Int) {
@@ -96,9 +97,9 @@ class WaterAlarmReceiver : BroadcastReceiver() {
                 if (boot) {
                     WaterAlarms.syncAll(context)
                 } else {
+                    WaterAlarms.schedule(context, hour) // 먼저: 아래에서 오류가 나도 내일 알림은 남게
                     val (pace, drunk) = WaterAlarms.paceNow(context)
                     if (pace - drunk >= WaterAlarms.BEHIND_MIN_ML) WaterAlarms.showNotification(context, pace, drunk)
-                    WaterAlarms.schedule(context, hour)
                 }
             } finally {
                 pending?.finish() // 테스트에서 직접 부르면 null
