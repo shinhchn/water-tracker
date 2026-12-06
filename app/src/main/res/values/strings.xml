@@ -19,6 +19,10 @@
     <string name="home_goal_reached">오늘 목표를 달성했어요!</string>
     <string name="home_no_goal">설정에서 하루 목표량을 먼저 정해 주세요</string>
     <string name="home_encouragement">한 잔씩 천천히 시작해 봐요!</string>
+    <string name="home_pace_ahead">⏱ 지금 페이스 %1$smL · %2$smL 앞서는 중 👍</string>
+    <string name="home_pace_behind">⏱ 지금 페이스 %1$smL · %2$smL 뒤처졌어요</string>
+    <string name="home_exercise_off">🏃 오늘 운동했어요 (+500mL)</string>
+    <string name="home_exercise_on">🏃 운동한 날 · 목표 +500mL ✓</string>
     <string name="home_encouragement_achieved">대단해요! 오늘 목표 달성 🎉</string>
     <string name="home_invalid_amount">1~2000mL 사이 숫자를 입력해 주세요</string>
     <string name="home_added">%1$d mL 기록했어요</string>

@@ -24,6 +24,7 @@ import com.google.android.material.bottomnavigation.BottomNavigationView
 import com.google.android.material.materialswitch.MaterialSwitch
 import com.team8.watertracker.data.Profile
 import com.team8.watertracker.data.ProfileStore
+import com.team8.watertracker.data.calcGoal
 import com.team8.watertracker.data.WaterRepository
 import kotlinx.coroutines.launch
 import java.time.LocalTime
@@ -118,15 +119,13 @@ class SettingsFragment : Fragment(R.layout.fragment_settings) {
                 GENDER_MALE -> rgGender.check(R.id.rbMale)
                 GENDER_FEMALE -> rgGender.check(R.id.rbFemale)
             }
-            showGoal(saved.weightKg)
         }
+        showGoal()
 
-        // 체중을 입력하는 동안 목표량 미리 보여 주기
-        etWeight.doOnTextChanged { text, _, _, _ ->
-            val w = text?.toString()?.toIntOrNull()
-            if (w != null && w in WEIGHT_RANGE) showGoal(w)
-            else tvGoal.text = "체중을 입력하면 하루 권장량이 표시돼요"
-        }
+        // 입력하는 동안 목표량 미리 보여 주기
+        etWeight.doOnTextChanged { _, _, _, _ -> showGoal() }
+        etAge.doOnTextChanged { _, _, _, _ -> showGoal() }
+        rgGender.setOnCheckedChangeListener { _, _ -> showGoal() }
 
         btnSave.setOnClickListener {
             val profile = readValidProfile() ?: return@setOnClickListener
@@ -135,7 +134,6 @@ class SettingsFragment : Fragment(R.layout.fragment_settings) {
             val appContext = requireContext().applicationContext
             requireActivity().lifecycleScope.launch { WaterRepository(appContext).saveTodayGoal() }
             tvFirstRun.visibility = View.GONE
-            showGoal(profile.weightKg)
             Toast.makeText(
                 requireContext(),
                 "저장했어요! 하루 목표는 ${profile.goalMl}mL예요",
@@ -173,20 +171,26 @@ class SettingsFragment : Fragment(R.layout.fragment_settings) {
         if (weight == null || weight !in WEIGHT_RANGE) {
             etWeight.error = "체중은 20~200kg 사이로 입력하세요"; etWeight.requestFocus(); return null
         }
-        return Profile(name, age, gender, weight, calcGoal(weight))
+        return Profile(name, age, gender, weight, calcGoal(weight, age, gender == GENDER_FEMALE))
     }
 
-    private fun showGoal(weightKg: Int) {
-        tvGoal.text = "하루 권장 ${calcGoal(weightKg)}mL"
+    /** 나이·성별·체중이 다 맞게 들어오면 하루 권장량과 계산 방법 표시 */
+    private fun showGoal() {
+        val age = etAge.text.toString().toIntOrNull()
+        val weight = etWeight.text.toString().toIntOrNull()
+        val gender = rgGender.checkedRadioButtonId
+        tvGoal.text = if (age != null && age in AGE_RANGE && weight != null && weight in WEIGHT_RANGE && gender != View.NO_ID) {
+            "하루 권장 %,dmL\n= (체중 × 30mL + 나이·성별 기준) ÷ 2\n나이·성별 기준: 한국인 영양소 섭취기준(2020)\n운동한 날은 홈에서 누르면 +500mL"
+                .format(calcGoal(weight, age, gender == R.id.rbFemale))
+        } else {
+            "나이·성별·체중을 입력하면 하루 권장량이 표시돼요"
+        }
     }
 
     companion object {
-        const val GENDER_MALE = "남"
-        const val GENDER_FEMALE = "여"
+        const val GENDER_MALE = Profile.MALE
+        const val GENDER_FEMALE = Profile.FEMALE
         val AGE_RANGE = 1..120
         val WEIGHT_RANGE = 20..200
-
-        /** 목표량 = 체중(kg) × 30mL */
-        fun calcGoal(weightKg: Int): Int = weightKg * 30
     }
 }

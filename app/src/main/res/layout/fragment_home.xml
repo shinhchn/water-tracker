@@ -146,6 +146,20 @@
                     android:text="@string/home_encouragement"
                     android:textColor="@color/text_secondary"
                     android:textSize="14sp" />
+
+                <!-- 운동한 날: 누르면 오늘 목표 +500mL (다시 누르면 취소) -->
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnExercise"
+                    style="@style/Widget.MaterialComponents.Button.OutlinedButton"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:minHeight="48dp"
+                    android:text="@string/home_exercise_off"
+                    android:letterSpacing="0"
+                    android:textAllCaps="false"
+                    android:textSize="13sp"
+                    app:cornerRadius="16dp" />
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
 

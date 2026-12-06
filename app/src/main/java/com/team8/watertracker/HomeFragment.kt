@@ -21,12 +21,14 @@ import com.google.android.material.button.MaterialButton
 import com.team8.watertracker.data.Celebration
 import com.team8.watertracker.data.ProfileStore
 import com.team8.watertracker.data.WaterRepository
+import com.team8.watertracker.data.paceTarget
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import java.text.NumberFormat
 import java.time.LocalDate
+import java.time.LocalTime
 import java.util.Locale
 import kotlin.math.max
 import kotlin.math.roundToInt
@@ -66,6 +68,16 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
 
         amountInput.doAfterTextChanged { amountInput.error = null }
 
+        // 운동한 날: 오늘 목표 +500mL. 오늘 목표(day_goal)도 바로 바꿔서 숲·연속 판정이 같은 값을 씀
+        view.findViewById<MaterialButton>(R.id.btnExercise).setOnClickListener {
+            val profiles = ProfileStore(requireContext())
+            profiles.setExercisedToday(!profiles.exercisedToday())
+            viewLifecycleOwner.lifecycleScope.launch {
+                saveMutex.withLock { WaterRepository(requireContext()).saveTodayGoal() }
+                renderHome(animate = true)
+            }
+        }
+
         undo.setOnClickListener {
             viewLifecycleOwner.lifecycleScope.launch {
                 val removed = saveMutex.withLock { WaterRepository(requireContext()).undoLastToday() }
@@ -95,7 +107,7 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
     private fun saveAmount(amountMl: Int, amountInput: EditText) {
         viewLifecycleOwner.lifecycleScope.launch {
             val repository = WaterRepository(requireContext())
-            val goalMl = ProfileStore(requireContext()).load()?.goalMl ?: 0
+            val goalMl = ProfileStore(requireContext()).todayGoal()
             val prefs = requireContext().getSharedPreferences(PREFS, Context.MODE_PRIVATE)
             val today = LocalDate.now().toString()
             val justPlanted = saveMutex.withLock {
@@ -186,11 +198,13 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
     }
 
     private fun renderHome(animate: Boolean, treeDelayMs: Long = 0) {
-        val profile = ProfileStore(requireContext()).load()
+        val profiles = ProfileStore(requireContext())
+        val profile = profiles.load()
+        val goalMl = profiles.todayGoal()
+        val exercised = profiles.exercisedToday()
         val repository = WaterRepository(requireContext())
         viewLifecycleOwner.lifecycleScope.launch {
             val todayMl = repository.todayTotal()
-            val goalMl = profile?.goalMl ?: 0
             val safeGoalMl = max(goalMl, 0)
             val remainingMl = max(safeGoalMl - todayMl, 0)
             val progress = if (safeGoalMl > 0) todayMl.toDouble() * 100 / safeGoalMl else 0.0
@@ -233,9 +247,19 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
                     if (achieved) R.color.green_success else R.color.blue_primary,
                 )
                 percentView.setTextColor(primaryColor)
-                encouragement.text = getString(
-                    if (achieved) R.string.home_encouragement_achieved else R.string.home_encouragement,
-                )
+                // 페이스: 8시~22시에 목표를 고르게 나눈 양과 비교 (8시 전이면 기본 응원 문구)
+                val paceMl = paceTarget(safeGoalMl, LocalTime.now())
+                val number = NumberFormat.getIntegerInstance(Locale.getDefault())
+                encouragement.text = when {
+                    achieved -> getString(R.string.home_encouragement_achieved)
+                    paceMl == 0 -> getString(R.string.home_encouragement)
+                    todayMl >= paceMl -> getString(R.string.home_pace_ahead, number.format(paceMl), number.format(todayMl - paceMl))
+                    else -> getString(R.string.home_pace_behind, number.format(paceMl), number.format(paceMl - todayMl))
+                }
+                root.findViewById<MaterialButton>(R.id.btnExercise).apply {
+                    visibility = if (profile != null) View.VISIBLE else View.GONE
+                    setText(if (exercised) R.string.home_exercise_on else R.string.home_exercise_off)
+                }
                 // 오늘의 나무: level 0~10000 → tree_growth.xml이 4단계 그림 중 하나를 고름
                 val tree = root.findViewById<ImageView>(R.id.ivTree)
                 val targetLevel = (progress.coerceIn(0.0, 100.0) * 100).roundToInt()

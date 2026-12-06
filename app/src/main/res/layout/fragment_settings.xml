@@ -105,7 +105,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="16dp"
-                android:text="체중을 입력하면 하루 권장량이 표시돼요"
+                android:text="나이·성별·체중을 입력하면 하루 권장량이 표시돼요"
                 android:textSize="16sp"
                 android:textStyle="bold" />
 
@@ -137,7 +137,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="8dp"
                 android:layout_marginBottom="8dp"
-                android:text="켜 둔 시간에 매일 알려 드려요. 오늘 목표를 채웠으면 알리지 않아요" />
+                android:text="켜 둔 시각에 내 페이스(8시~22시에 목표를 고르게 나눈 양)를 확인해서, 뒤처졌을 때만 알려 드려요" />
 
             <!-- 알림 권한이 꺼져 있을 때만 보임 (SettingsFragment.showPermissionStatus) -->
             <TextView

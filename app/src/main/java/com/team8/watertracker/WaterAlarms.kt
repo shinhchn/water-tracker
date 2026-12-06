@@ -13,20 +13,24 @@ import android.os.Build
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
+import com.team8.watertracker.data.ProfileStore
 import com.team8.watertracker.data.WaterRepository
+import com.team8.watertracker.data.paceTarget
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import java.time.LocalDateTime
+import java.time.LocalTime
 import java.time.ZoneId
 
 /**
- * 물 마시기 알림 (9·12·18·22시).
+ * 물 마시기 알림 (9·12·18·22시). 그 시각에 페이스보다 뒤처졌을 때만 알림 (페이스 = 8~22시에 목표를 고르게 나눈 양).
  * 알림마다 "다음 한 번"만 예약하고, 울리면 다음 날 같은 시각으로 다시 예약 → 매일 반복.
  */
 object WaterAlarms {
     const val EXTRA_HOUR = "hour"
     const val TITLE = "물 마실 시간이에요 💧"
+    const val BEHIND_MIN_ML = 100 // 이만큼 이상 뒤처졌을 때만 알림
     private const val CHANNEL_ID = "water_reminder"
     private const val NOTIFICATION_ID = 1 // 일부러 하나: 새 알림이 안 본 이전 알림을 대체해서 쌓이지 않게
 
@@ -49,7 +53,11 @@ object WaterAlarms {
             if (it.enabled) schedule(context, it.hour) else cancel(context, it.hour)
         }
 
-    fun showNotification(context: Context) {
+    /** (지금쯤 마셨어야 할 양, 오늘 마신 양) */
+    suspend fun paceNow(context: Context): Pair<Int, Int> =
+        paceTarget(ProfileStore(context).todayGoal(), LocalTime.now()) to WaterRepository(context).todayTotal()
+
+    fun showNotification(context: Context, paceMl: Int, drunkMl: Int) {
         if (Build.VERSION.SDK_INT >= 33 &&
             ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
         ) return // 알림 권한을 거절했으면 조용히 넘어감
@@ -62,7 +70,7 @@ object WaterAlarms {
         val notification = NotificationCompat.Builder(context, CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_launcher_foreground)
             .setContentTitle(TITLE)
-            .setContentText("한 잔 마시고 기록해 주세요")
+            .setContentText("지금쯤 %,dmL는 마셨어야 해요 · %,dmL 뒤처졌어요".format(paceMl, paceMl - drunkMl))
             .setContentIntent(openApp)
             .setAutoCancel(true)
             .build()
@@ -76,7 +84,7 @@ object WaterAlarms {
     )
 }
 
-/** 알림 시각이 되면 (오늘 목표를 아직 못 채웠을 때만) 알림을 띄우고 내일 같은 시각으로 다시 예약. 재부팅되면 켜진 알림을 다시 예약 */
+/** 알림 시각이 되면 (페이스보다 뒤처졌을 때만) 알림을 띄우고 내일 같은 시각으로 다시 예약. 재부팅되면 켜진 알림을 다시 예약 */
 class WaterAlarmReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         val boot = intent.action == Intent.ACTION_BOOT_COMPLETED
@@ -88,7 +96,8 @@ class WaterAlarmReceiver : BroadcastReceiver() {
                 if (boot) {
                     WaterAlarms.syncAll(context)
                 } else {
-                    if (!WaterRepository(context).todayAchieved()) WaterAlarms.showNotification(context)
+                    val (pace, drunk) = WaterAlarms.paceNow(context)
+                    if (pace - drunk >= WaterAlarms.BEHIND_MIN_ML) WaterAlarms.showNotification(context, pace, drunk)
                     WaterAlarms.schedule(context, hour)
                 }
             } finally {
