@@ -6,9 +6,12 @@ import android.view.ViewGroup.LayoutParams.WRAP_CONTENT
 import android.view.animation.AccelerateInterpolator
 import android.view.animation.DecelerateInterpolator
 import android.view.animation.LinearInterpolator
+import android.widget.Button
 import android.widget.FrameLayout
 import android.widget.ImageView
+import android.widget.LinearLayout
 import android.widget.TextView
+import androidx.appcompat.app.AlertDialog
 import androidx.core.content.ContextCompat
 import androidx.core.view.doOnLayout
 import androidx.core.view.isVisible
@@ -16,6 +19,7 @@ import androidx.fragment.app.Fragment
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
+import com.team8.watertracker.data.FOREST_CAPACITY
 import com.team8.watertracker.data.WaterRepository
 import com.team8.watertracker.data.WaterRepository.Companion.ALL_FROM
 import com.team8.watertracker.data.WaterRepository.Companion.today
@@ -52,22 +56,28 @@ class ForestFragment : Fragment(R.layout.fragment_forest) {
         val repository = WaterRepository(requireContext())
         repository.settleApples() // 업데이트 전 달성한 날 포함, 아직 못 받은 사과 받기
         val trees = repository.dayResults(ALL_FROM, today()).filter { it.achieved }.map { it.date }
-        val animals = repository.ownedAnimals()
+        val pets = repository.ownedAnimals()
         root.findViewById<TextView>(R.id.tvForestStats).text =
             getString(R.string.forest_stats, repository.appleBalance(), repository.currentStreak(), trees.size)
 
-        val walkers = animals.shuffled().take(MAX_WALKERS)
+        val walkers = pets.filter { it.inForest }.map { it.animal } // 숲에 넣어 둔 동물만 (최대 30, 나머지는 보관함)
+        val stored = pets.size - walkers.size
         root.findViewById<TextView>(R.id.tvForestFamily).text = when {
-            animals.isEmpty() -> getString(R.string.forest_no_animals)
-            animals.size > walkers.size -> getString(R.string.forest_family_many, animals.size, walkers.size)
-            else -> getString(R.string.forest_family, animals.size)
+            pets.isEmpty() -> getString(R.string.forest_no_animals)
+            stored > 0 -> getString(R.string.forest_family_stored, walkers.size, FOREST_CAPACITY, stored)
+            else -> getString(R.string.forest_family, walkers.size, FOREST_CAPACITY)
+        }
+        root.findViewById<View>(R.id.btnForestMembers).apply {
+            isVisible = pets.isNotEmpty()
+            setOnClickListener { showMembers(root) }
         }
         root.findViewById<View>(R.id.tvForestEmpty).isVisible = trees.isEmpty()
 
         val area = root.findViewById<FrameLayout>(R.id.forestArea)
-        area.contentDescription = getString(R.string.forest_area_content, trees.size, animals.size)
+        area.contentDescription = getString(R.string.forest_area_content, trees.size, walkers.size)
         suspendCancellableCoroutine { cont -> area.doOnLayout { cont.resume(Unit) } } // 숲 크기를 알아야 배치 가능
         area.removeAllViews()
+        walks.values.forEach { it.cancel() } // 다시 그릴 때 이전 동물 걷기 멈춤
         walks.clear()
         plantTrees(area, trees)
         walkers.forEach { animal ->
@@ -178,13 +188,55 @@ class ForestFragment : Fragment(R.layout.fragment_forest) {
     /** 그리는 순서: 발끝이 아래(가까이)일수록 앞. 0~1이라 그림자는 안 생김 */
     private fun depthZ(bottom: Float, area: View) = bottom / area.height.coerceAtLeast(1)
 
+    /** 숲 식구 바꾸기: 동물 종류마다 숲 ↔ 보관함으로 한 마리씩 빼고 넣음. 닫으면 숲을 다시 그림 */
+    private fun showMembers(root: View) {
+        val content = layoutInflater.inflate(R.layout.dialog_forest_members, null)
+        AlertDialog.Builder(requireContext())
+            .setTitle(R.string.members_title)
+            .setView(content)
+            .setPositiveButton(R.string.members_done, null)
+            .setOnDismissListener { shownScope?.launch { render(root) } }
+            .show()
+        viewLifecycleOwner.lifecycleScope.launch { fillMembers(content) }
+    }
+
+    private suspend fun fillMembers(content: View) {
+        val repository = WaterRepository(requireContext())
+        val pets = repository.ownedAnimals()
+        val inForest = pets.count { it.inForest }
+        content.findViewById<TextView>(R.id.tvMembersHeader).text =
+            getString(R.string.members_header, inForest, FOREST_CAPACITY)
+        val list = content.findViewById<LinearLayout>(R.id.membersList)
+        list.removeAllViews()
+        pets.groupBy { it.animal }.toSortedMap().forEach { (animal, mine) ->
+            val here = mine.count { it.inForest }
+            val row = layoutInflater.inflate(R.layout.item_forest_member, list, false)
+            row.findViewById<TextView>(R.id.tvMemberEmoji).text = animal.emoji
+            row.findViewById<TextView>(R.id.tvMemberName).text = animal.label
+            row.findViewById<TextView>(R.id.tvMemberCounts).text = getString(R.string.members_counts, here, mine.size - here)
+            fun Button.moves(toForest: Boolean, enabled: Boolean) {
+                isEnabled = enabled
+                contentDescription = "${animal.label} $text"
+                setOnClickListener {
+                    viewLifecycleOwner.lifecycleScope.launch {
+                        repository.moveAnimal(animal, toForest)
+                        fillMembers(content)
+                    }
+                }
+            }
+            row.findViewById<Button>(R.id.btnMemberOut).moves(toForest = false, enabled = here > 0)
+            row.findViewById<Button>(R.id.btnMemberIn)
+                .moves(toForest = true, enabled = here < mine.size && inForest < FOREST_CAPACITY)
+            list.addView(row)
+        }
+    }
+
     /** 하늘 아래부터 땅 (나무·동물은 여기부터) */
     private fun groundTop(area: View) = area.height * SKY_RATIO
 
     private fun dp(value: Int) = value * resources.displayMetrics.density
 
     private companion object {
-        const val MAX_WALKERS = 30
         const val MAX_TREES = 60
         const val TREE_DP = 68
         const val ANIMAL_DP = 48

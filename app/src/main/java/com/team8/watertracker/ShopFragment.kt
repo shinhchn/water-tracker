@@ -13,6 +13,7 @@ import androidx.fragment.app.Fragment
 import androidx.lifecycle.lifecycleScope
 import com.google.android.material.bottomnavigation.BottomNavigationView
 import com.team8.watertracker.data.Animal
+import com.team8.watertracker.data.FOREST_CAPACITY
 import com.team8.watertracker.data.WaterRepository
 import com.team8.watertracker.data.applesShort
 import kotlinx.coroutines.launch
@@ -44,7 +45,7 @@ class ShopFragment : Fragment(R.layout.fragment_shop) {
         val repository = WaterRepository(requireContext())
         repository.settleApples()
         val apples = repository.appleBalance()
-        val owned = repository.ownedAnimals().groupingBy { it }.eachCount()
+        val owned = repository.ownedAnimals().groupingBy { it.animal }.eachCount()
         val root = view ?: return
         root.findViewById<TextView>(R.id.tvShopApples).text = getString(R.string.shop_apples, apples)
         val list = root.findViewById<LinearLayout>(R.id.shopList)
@@ -78,15 +79,20 @@ class ShopFragment : Fragment(R.layout.fragment_shop) {
 
     private fun buy(animal: Animal) {
         viewLifecycleOwner.lifecycleScope.launch {
-            val bought = WaterRepository(requireContext()).buyAnimal(animal)
+            val toForest = WaterRepository(requireContext()).buyAnimal(animal)
             render()
-            if (!bought) {
+            if (toForest == null) {
                 Toast.makeText(requireContext(), R.string.shop_not_enough, Toast.LENGTH_SHORT).show()
                 return@launch
             }
             AlertDialog.Builder(requireContext())
-                .setTitle(R.string.shop_bought_title)
-                .setMessage(getString(R.string.shop_bought_message, animal.emoji, animal.label))
+                .setTitle(if (toForest) R.string.shop_bought_title else R.string.shop_bought_stored_title)
+                .setMessage(
+                    getString(
+                        if (toForest) R.string.shop_bought_message else R.string.shop_bought_stored_message,
+                        animal.emoji, animal.label, FOREST_CAPACITY,
+                    )
+                )
                 .setPositiveButton(R.string.shop_go_forest) { _, _ ->
                     requireActivity().findViewById<BottomNavigationView>(R.id.bottomNav).selectedItemId = R.id.navForest
                 }

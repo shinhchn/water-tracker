@@ -63,4 +63,15 @@
         android:gravity="center"
         android:textColor="@color/text_secondary"
         android:textSize="14sp" />
+
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/btnForestMembers"
+        style="@style/Widget.Material3.Button.TextButton"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="center_horizontal"
+        android:letterSpacing="0"
+        android:text="@string/forest_members"
+        android:textAllCaps="false"
+        android:visibility="gone" />
 </LinearLayout>

@@ -9,7 +9,7 @@ import androidx.sqlite.db.SupportSQLiteDatabase
 
 @Database(
     entities = [WaterRecord::class, AlarmSetting::class, DayGoal::class, AppleGrant::class, OwnedAnimal::class],
-    version = 3,
+    version = 4,
     exportSchema = false,
 )
 abstract class AppDatabase : RoomDatabase() {
@@ -24,7 +24,7 @@ abstract class AppDatabase : RoomDatabase() {
             instance ?: synchronized(this) {
                 instance ?: Room.databaseBuilder(
                     context.applicationContext, AppDatabase::class.java, "water_tracker.db"
-                ).addMigrations(MIGRATION_1_2, MIGRATION_2_3).build().also { instance = it }
+                ).addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4).build().also { instance = it }
             }
 
         /** v2: 숲용 day_goal 표 추가. 기존 물 기록·알림 설정은 그대로 유지 */
@@ -44,6 +44,17 @@ abstract class AppDatabase : RoomDatabase() {
                 db.execSQL(
                     "CREATE TABLE IF NOT EXISTS owned_animal (id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, " +
                         "kind TEXT NOT NULL, boughtDate TEXT NOT NULL, price INTEGER NOT NULL)"
+                )
+            }
+        }
+
+        /** v4: 동물마다 숲/보관함 구분. 이미 산 동물은 먼저 산 30마리만 숲에, 나머지는 보관함 */
+        val MIGRATION_3_4 = object : Migration(3, 4) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("ALTER TABLE owned_animal ADD COLUMN inForest INTEGER NOT NULL DEFAULT 1")
+                db.execSQL(
+                    "UPDATE owned_animal SET inForest = 0 " +
+                        "WHERE id NOT IN (SELECT id FROM owned_animal ORDER BY id LIMIT $FOREST_CAPACITY)"
                 )
             }
         }
