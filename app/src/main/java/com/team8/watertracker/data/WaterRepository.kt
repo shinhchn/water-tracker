@@ -16,6 +16,7 @@ class WaterRepository(context: Context) {
     private val db = AppDatabase.get(context)
     private val waterDao = db.waterDao()
     private val alarmDao = db.alarmDao()
+    private val forestDao = db.forestDao()
     private val profiles = ProfileStore(context)
 
     // ---- 물 기록 ----
@@ -60,10 +61,34 @@ class WaterRepository(context: Context) {
     suspend fun replaceWithFakeData() = db.withTransaction {
         waterDao.deleteAll()
         waterDao.deleteAllGoals() // 가짜 기록은 지금 목표로 판정
+        forestDao.deleteAllGrants() // 사과·동물도 처음부터: 다음 정산 때 가짜 기록 기준으로 다시 받음
+        forestDao.deleteAllAnimals()
         waterDao.insertAll(fakeRecords(LocalDate.now()))
     }
 
     private fun currentGoal() = profiles.todayGoal()
+
+    // ---- 내 숲·상점 (사과·동물) ----
+
+    /** 목표 달성한 날마다 사과 지급. 이미 받은 날은 건너뜀 → 업데이트 전 달성한 날도 처음 한 번만 정산 */
+    suspend fun settleApples() = forestDao.insertGrants(appleGrants(dayResults(ALL_FROM, today())))
+
+    /** 그날 받은 사과 (축하 창에 "사과 +3") */
+    suspend fun applesOn(date: String): List<AppleGrant> = forestDao.grantsOn(date)
+
+    suspend fun appleBalance(): Int = forestDao.appleBalance()
+
+    /** 산 동물들 (같은 동물 여러 마리면 여러 번), 산 순서 */
+    suspend fun ownedAnimals(): List<Animal> =
+        forestDao.animals().mapNotNull { owned -> Animal.entries.find { it.name == owned.kind } }
+
+    /** 사과가 모자라면 false */
+    suspend fun buyAnimal(animal: Animal): Boolean =
+        forestDao.buy(OwnedAnimal(kind = animal.name, boughtDate = today(), price = animal.price))
+
+    /** 디버그용 (발표 시연): 사과 100개 */
+    suspend fun addDebugApples() =
+        forestDao.insertGrants(listOf(AppleGrant(LocalDateTime.now().toString(), AppleGrant.DEBUG, 100)))
 
     // ---- 알림 설정 ----
 

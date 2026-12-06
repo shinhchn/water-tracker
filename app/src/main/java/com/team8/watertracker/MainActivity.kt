@@ -23,6 +23,8 @@ class MainActivity : AppCompatActivity() {
         bottomNav.setOnItemSelectedListener { item ->
             show(
                 when (item.itemId) {
+                    R.id.navForest -> ForestFragment()
+                    R.id.navShop -> ShopFragment()
                     R.id.navStats -> StatsFragment()
                     R.id.navSettings -> SettingsFragment()
                     else -> HomeFragment()
@@ -54,7 +56,7 @@ class MainActivity : AppCompatActivity() {
     private fun askFakeData() {
         AlertDialog.Builder(this)
             .setTitle("가짜 기록 30일치 넣기")
-            .setMessage("지금 있는 물 기록은 전부 지워집니다.")
+            .setMessage("지금 있는 물 기록과 사과·동물은 전부 지워집니다.")
             .setPositiveButton("넣기") { _, _ ->
                 lifecycleScope.launch {
                     WaterRepository(this@MainActivity).replaceWithFakeData()

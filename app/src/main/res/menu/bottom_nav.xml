@@ -1,10 +1,18 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- 아이콘은 임시(안드로이드 기본). 권민우가 앱 아이콘 정하면 교체 -->
+<!-- 홈·통계·설정 아이콘은 임시(안드로이드 기본). 권민우가 앱 아이콘 정하면 교체 -->
 <menu xmlns:android="http://schemas.android.com/apk/res/android">
     <item
         android:id="@+id/navHome"
         android:icon="@android:drawable/ic_menu_today"
         android:title="@string/tab_home" />
+    <item
+        android:id="@+id/navForest"
+        android:icon="@drawable/ic_nav_forest"
+        android:title="@string/tab_forest" />
+    <item
+        android:id="@+id/navShop"
+        android:icon="@drawable/ic_nav_shop"
+        android:title="@string/tab_shop" />
     <item
         android:id="@+id/navStats"
         android:icon="@android:drawable/ic_menu_sort_by_size"

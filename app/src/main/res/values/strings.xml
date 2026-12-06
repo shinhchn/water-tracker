@@ -1,6 +1,8 @@
 <resources>
     <string name="app_name">물 마시기 트래커</string>
     <string name="tab_home">홈</string>
+    <string name="tab_forest">내 숲</string>
+    <string name="tab_shop">상점</string>
     <string name="tab_stats">통계</string>
     <string name="tab_settings">설정</string>
     <string name="home_greeting">안녕하세요! 오늘도 물 한 잔 💧</string>
@@ -32,7 +34,7 @@
     <string name="home_streak">🔥 %1$d일 연속</string>
     <!-- 숲: 오늘 목표를 막 채웠을 때 축하 -->
     <string name="forest_planted_title">나무를 숲에 심었어요 🌳</string>
-    <string name="forest_planted_message">오늘 목표 달성! 통계 › 월간에서 이번 달 숲을 볼 수 있어요</string>
+    <string name="forest_planted_message">오늘 목표 달성! 내 숲에 나무가 한 그루 자랐어요</string>
     <string name="forest_small_title">작은 숲이 생겼어요! 🌳🌳</string>
     <string name="forest_small_message">🔥 %1$d일 연속 달성</string>
     <string name="forest_week_title">완벽한 한 주! 🌲</string>
@@ -40,4 +42,36 @@
     <string name="forest_complete_title">숲 완성! 🌲</string>
     <string name="forest_complete_message">%1$d월의 숲을 하루도 빠짐없이 다 채웠어요</string>
     <string name="forest_ok">좋아요</string>
+    <string name="apples_tree">사과 +%1$d 🍎</string>
+    <string name="apples_streak_bonus">연속 보너스 +%1$d 🍎</string>
+    <!-- 내 숲 탭 -->
+    <string name="forest_title">내 숲</string>
+    <string name="forest_stats">🍎 %1$d개   🔥 %2$d일 연속   🌳 %3$d그루</string>
+    <string name="forest_empty">목표를 채운 날마다 여기에 나무가 한 그루씩 자라요 🌱</string>
+    <string name="forest_no_animals">상점에서 사과로 동물을 데려올 수 있어요</string>
+    <string name="forest_family">숲 식구 %1$d마리 · 동물을 누르면 인사해요</string>
+    <string name="forest_family_many">숲 식구 %1$d마리 · 지금은 %2$d마리가 나와서 놀아요</string>
+    <string name="forest_area_content">내 숲: 나무 %1$d그루, 동물 %2$d마리</string>
+    <string-array name="forest_animal_lines">
+        <item>오늘 물 마셨어?</item>
+        <item>물 한 잔 마시고 올래? 💧</item>
+        <item>숲이 점점 커지고 있어!</item>
+        <item>데려와 줘서 고마워!</item>
+        <item>오늘도 같이 힘내자 🌳</item>
+    </string-array>
+    <!-- 상점 탭 -->
+    <string name="shop_title">상점</string>
+    <string name="shop_subtitle">목표를 채운 날마다 사과를 받아요. 사과로 숲에 살 동물을 데려와요</string>
+    <string name="shop_apples">🍎 %1$d개</string>
+    <string name="shop_info">🍎 %1$d · 내 숲에 %2$d마리</string>
+    <string name="shop_short">사과 %1$d개 더 필요해요</string>
+    <string name="shop_buy">데려오기</string>
+    <string name="shop_confirm">%1$s %2$s 사과 %3$d개로 데려갈까요?</string>
+    <string name="shop_confirm_yes">데려가기</string>
+    <string name="shop_cancel">취소</string>
+    <string name="shop_not_enough">사과가 모자라요</string>
+    <string name="shop_bought_title">내 숲으로 데려갔어요!</string>
+    <string name="shop_bought_message">%1$s %2$s 한 마리가 숲 식구가 됐어요</string>
+    <string name="shop_go_forest">내 숲으로 가기</string>
+    <string name="shop_keep_browsing">더 둘러보기</string>
 </resources>
