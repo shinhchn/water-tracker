@@ -8,6 +8,7 @@ import android.content.Intent
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
+import com.team8.watertracker.data.ProfileStore
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Test
@@ -15,7 +16,7 @@ import org.junit.runner.RunWith
 
 @RunWith(AndroidJUnit4::class)
 class WaterAlarmReceiverTest {
-    /** 페이스보다 100mL 이상 뒤처졌으면 알림, 아니면 알림 없음 (기기에 있는 오늘 기록·지금 시각 기준) */
+    /** 페이스보다 고른 기준량 이상 뒤처졌으면 알림, 아니면 알림 없음 (기기에 있는 오늘 기록·하루 구간·지금 시각 기준) */
     @Test fun alarmNotifiesOnlyWhenBehindPace() {
         val context = ApplicationProvider.getApplicationContext<Context>()
         InstrumentationRegistry.getInstrumentation().uiAutomation
@@ -24,7 +25,7 @@ class WaterAlarmReceiverTest {
         nm.cancelAll()
 
         WaterAlarmReceiver().onReceive(
-            context, Intent(context, WaterAlarmReceiver::class.java).putExtra(WaterAlarms.EXTRA_HOUR, 9)
+            context, Intent(context, WaterAlarmReceiver::class.java).putExtra(WaterAlarms.EXTRA_SLOT, 0)
         )
 
         val (pace, drunk) = runBlocking { WaterAlarms.paceNow(context) }
@@ -32,6 +33,6 @@ class WaterAlarmReceiverTest {
         val shown = nm.activeNotifications.any {
             it.notification.extras.getString(Notification.EXTRA_TITLE) == WaterAlarms.TITLE
         }
-        assertEquals(pace - drunk >= WaterAlarms.BEHIND_MIN_ML, shown)
+        assertEquals(pace - drunk >= ProfileStore(context).behindMl, shown)
     }
 }

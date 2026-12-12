@@ -15,7 +15,6 @@ import java.time.format.DateTimeFormatter
 class WaterRepository(context: Context) {
     private val db = AppDatabase.get(context)
     private val waterDao = db.waterDao()
-    private val alarmDao = db.alarmDao()
     private val forestDao = db.forestDao()
     private val profiles = ProfileStore(context)
 
@@ -94,18 +93,7 @@ class WaterRepository(context: Context) {
     suspend fun addDebugApples() =
         forestDao.insertGrants(listOf(AppleGrant(LocalDateTime.now().toString(), AppleGrant.DEBUG, 100)))
 
-    // ---- 알림 설정 ----
-
-    /** 알림 4개(9·12·18·22시) 설정. 처음 호출 시 전부 ON으로 생성 */
-    suspend fun alarmSettings(): List<AlarmSetting> {
-        alarmDao.insertIfMissing(ALARM_HOURS.map { AlarmSetting(it, enabled = true) })
-        return alarmDao.getAll()
-    }
-
-    suspend fun setAlarmEnabled(hour: Int, enabled: Boolean) = alarmDao.upsert(AlarmSetting(hour, enabled))
-
     companion object {
-        val ALARM_HOURS = listOf(9, 12, 18, 22)
         const val ALL_FROM = "2000-01-01" // 전체 기간 조회 시작
         private val TIME_FORMAT: DateTimeFormatter = DateTimeFormatter.ofPattern("HH:mm")
 

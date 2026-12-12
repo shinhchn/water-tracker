@@ -117,9 +117,8 @@
                 android:text="저장" />
         </LinearLayout>
 
-        <!-- ===== 알림 설정 (반영석) — 이 블록 안에 알림 스위치 4개를 넣으면 됨 ===== -->
+        <!-- ===== 내 하루와 알림 (반영석) ===== -->
         <LinearLayout
-            android:id="@+id/alarmSection"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="32dp"
@@ -128,7 +127,7 @@
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="물 마시기 알림"
+                android:text="내 하루와 알림"
                 android:textSize="22sp"
                 android:textStyle="bold" />
 
@@ -136,22 +135,98 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="8dp"
-                android:layout_marginBottom="8dp"
-                android:text="켜 둔 시각에 내 페이스(8시~22시에 목표를 고르게 나눈 양)를 확인해서, 뒤처졌을 때만 알려 드려요" />
+                android:text="이 시간 동안 목표를 고르게 나눠 페이스를 정해요. 하루 네 번 확인해서, 고른 양 이상 뒤처졌을 때만 알려 드려요" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="하루"
+                    android:textSize="16sp" />
+
+                <Spinner
+                    android:id="@+id/spDayStart"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:contentDescription="하루 시작 시각" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="부터"
+                    android:textSize="16sp" />
+
+                <Spinner
+                    android:id="@+id/spDayEnd"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:contentDescription="하루 끝 시각" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="까지"
+                    android:textSize="16sp" />
+            </LinearLayout>
 
             <!-- 알림 권한이 꺼져 있을 때만 보임 (SettingsFragment.showPermissionStatus) -->
             <TextView
                 android:id="@+id/tvAlarmPermission"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginBottom="8dp"
+                android:layout_marginTop="8dp"
                 android:background="#FFEBEE"
                 android:minHeight="48dp"
                 android:padding="12dp"
                 android:text="🔕 알림 권한이 꺼져 있어서 알림이 오지 않아요.\n여기를 눌러 알림을 허용해 주세요."
                 android:textColor="#C62828"
                 android:visibility="gone" />
-            <!-- 시간별 스위치 4개는 SettingsFragment.setUpAlarms()가 추가 -->
+
+            <com.google.android.material.materialswitch.MaterialSwitch
+                android:id="@+id/swAlarm"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:text="뒤처지면 알려 주기"
+                android:textSize="16sp" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="페이스보다"
+                    android:textSize="16sp" />
+
+                <Spinner
+                    android:id="@+id/spBehind"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:contentDescription="알림 기준량" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="이상 뒤처지면"
+                    android:textSize="16sp" />
+            </LinearLayout>
+
+            <TextView
+                android:id="@+id/tvCheckTimes"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:textColor="#5F6B70" />
         </LinearLayout>
 
     </LinearLayout>

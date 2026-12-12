@@ -6,9 +6,9 @@ import kotlin.math.roundToInt
 /** 운동한 날 목표에 더하는 양 */
 const val EXERCISE_BONUS_ML = 500
 
-/** 하루 페이스: 이 시각부터 이 시각까지 목표를 고르게 나눠 마신다고 봄 */
-val PACE_START: LocalTime = LocalTime.of(8, 0)
-val PACE_END: LocalTime = LocalTime.of(22, 0)
+/** 내 하루 기본값: 이 시각부터 이 시각까지 목표를 고르게 나눠 마신다고 봄 (설정 탭에서 바꿈) */
+const val DEFAULT_DAY_START = 8
+const val DEFAULT_DAY_END = 22
 
 /**
  * 한국인 영양소 섭취기준(2020, 보건복지부·한국영양학회) 수분 충분섭취량 (mL, 음식 속 수분 포함).
@@ -28,9 +28,9 @@ fun kdriWaterMl(age: Int, female: Boolean): Int = when {
 fun calcGoal(weightKg: Int, age: Int, female: Boolean): Int =
     ((weightKg * 30 + kdriWaterMl(age, female)) / 2.0 / 50).roundToInt() * 50
 
-/** 지금쯤 마셨어야 할 양: 8시 0 → 22시 목표까지 고르게 (50mL 단위). 8시 전 0, 22시 뒤 목표 전부 */
-fun paceTarget(goalMl: Int, now: LocalTime): Int {
-    val total = PACE_END.toSecondOfDay() - PACE_START.toSecondOfDay()
-    val passed = (now.toSecondOfDay() - PACE_START.toSecondOfDay()).coerceIn(0, total)
+/** 지금쯤 마셨어야 할 양: 시작 시각 0 → 끝 시각 목표까지 고르게 (50mL 단위). 시작 전 0, 끝 뒤 목표 전부 */
+fun paceTarget(goalMl: Int, now: LocalTime, startHour: Int, endHour: Int): Int {
+    val total = (endHour - startHour) * 3600
+    val passed = (now.toSecondOfDay() - startHour * 3600).coerceIn(0, total)
     return (goalMl.toDouble() * passed / total / 50).roundToInt() * 50
 }
