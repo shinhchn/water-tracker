@@ -28,12 +28,20 @@ class GoalTest {
     }
 
     @Test fun paceSpreadsGoalFrom8To22() {
-        assertEquals(0, paceTarget(2100, LocalTime.of(7, 0)))
-        assertEquals(0, paceTarget(2100, LocalTime.of(8, 0)))
-        assertEquals(600, paceTarget(2100, LocalTime.of(12, 0)))
-        assertEquals(1500, paceTarget(2100, LocalTime.of(18, 0)))
-        assertEquals(2100, paceTarget(2100, LocalTime.of(22, 0)))
-        assertEquals(2100, paceTarget(2100, LocalTime.of(23, 30)))
-        assertEquals(1500, paceTarget(2350, LocalTime.of(17, 3))) // 1,518 → 50mL 단위
+        fun pace(goal: Int, h: Int, m: Int = 0) = paceTarget(goal, LocalTime.of(h, m), 8, 22)
+        assertEquals(0, pace(2100, 7))
+        assertEquals(0, pace(2100, 8))
+        assertEquals(600, pace(2100, 12))
+        assertEquals(1500, pace(2100, 18))
+        assertEquals(2100, pace(2100, 22))
+        assertEquals(2100, pace(2100, 23, 30))
+        assertEquals(1500, pace(2350, 17, 3)) // 1,518 → 50mL 단위
+    }
+
+    @Test fun paceFollowsMyDay() {
+        // 10~20시: 10시간에 2,000mL → 시간당 200mL
+        assertEquals(0, paceTarget(2000, LocalTime.of(9, 0), 10, 20))
+        assertEquals(400, paceTarget(2000, LocalTime.of(12, 0), 10, 20))
+        assertEquals(2000, paceTarget(2000, LocalTime.of(21, 0), 10, 20))
     }
 }

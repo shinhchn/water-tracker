@@ -9,9 +9,11 @@ import android.provider.Settings
 import android.view.View
 import android.widget.Button
 import android.widget.EditText
-import android.widget.LinearLayout
+import android.widget.AdapterView
+import android.widget.ArrayAdapter
 import android.widget.RadioButton
 import android.widget.RadioGroup
+import android.widget.Spinner
 import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
@@ -22,14 +24,13 @@ import androidx.fragment.app.Fragment
 import androidx.lifecycle.lifecycleScope
 import com.google.android.material.bottomnavigation.BottomNavigationView
 import com.google.android.material.materialswitch.MaterialSwitch
+import com.team8.watertracker.data.BEHIND_OPTIONS
 import com.team8.watertracker.data.Profile
 import com.team8.watertracker.data.ProfileStore
 import com.team8.watertracker.data.calcGoal
 import com.team8.watertracker.data.WaterRepository
 import kotlinx.coroutines.launch
-import java.time.LocalTime
 import java.time.format.DateTimeFormatter
-import java.util.Locale
 
 class SettingsFragment : Fragment(R.layout.fragment_settings) {
 
@@ -86,7 +87,6 @@ class SettingsFragment : Fragment(R.layout.fragment_settings) {
     }
 
     private fun setUpAlarms(view: View) {
-        val section = view.findViewById<LinearLayout>(R.id.alarmSection)
         // 상태 줄: 먼저 권한 창을 띄우고, 두 번 거절해서 창이 더 안 뜨면(또는 권한은 있는데 알림을 꺼 뒀으면) 앱 알림 설정 화면으로
         view.findViewById<TextView>(R.id.tvAlarmPermission).setOnClickListener {
             if (needsPermission()) {
@@ -99,23 +99,58 @@ class SettingsFragment : Fragment(R.layout.fragment_settings) {
                 openAppNotificationSettings()
             }
         }
-        val repo = WaterRepository(requireContext())
-        val timeFormat = DateTimeFormatter.ofPattern("a h시", Locale.KOREAN) // 오전 9시, 오후 6시
-        viewLifecycleOwner.lifecycleScope.launch {
-            repo.alarmSettings().forEach { setting ->
-                section.addView(MaterialSwitch(requireContext()).apply {
-                    text = LocalTime.of(setting.hour, 0).format(timeFormat)
-                    textSize = 16f
-                    isChecked = setting.enabled
-                    setOnCheckedChangeListener { _, on ->
-                        if (on) askNotificationPermission()
-                        val context = requireContext().applicationContext
-                        viewLifecycleOwner.lifecycleScope.launch {
-                            repo.setAlarmEnabled(setting.hour, on)
-                            if (on) WaterAlarms.schedule(context, setting.hour) else WaterAlarms.cancel(context, setting.hour)
-                        }
-                    }
-                })
+        val store = ProfileStore(requireContext())
+        val appContext = requireContext().applicationContext
+        fun options(items: List<String>) = ArrayAdapter(requireContext(), android.R.layout.simple_spinner_dropdown_item, items)
+        fun onPick(block: (position: Int) -> Unit) = object : AdapterView.OnItemSelectedListener {
+            override fun onItemSelected(parent: AdapterView<*>?, v: View?, position: Int, id: Long) = block(position)
+            override fun onNothingSelected(parent: AdapterView<*>?) = Unit
+        }
+
+        // 내 하루: 시작 0~22시, 끝 1~23시 (spinner 위치 = 시작 시각, 끝 시각 - 1)
+        val tvCheckTimes = view.findViewById<TextView>(R.id.tvCheckTimes)
+        val checkFormat = DateTimeFormatter.ofPattern("H:mm")
+        fun showCheckTimes() {
+            tvCheckTimes.text = checkTimes(store.dayStartHour, store.dayEndHour)
+                .joinToString(" · ", prefix = "확인 시각  ") { it.format(checkFormat) }
+        }
+        val spStart = view.findViewById<Spinner>(R.id.spDayStart)
+        val spEnd = view.findViewById<Spinner>(R.id.spDayEnd)
+        spStart.adapter = options((0..22).map { "${it}시" })
+        spEnd.adapter = options((1..23).map { "${it}시" })
+        spStart.setSelection(store.dayStartHour)
+        spEnd.setSelection(store.dayEndHour - 1)
+        val onDayPicked = onPick {
+            val start = spStart.selectedItemPosition
+            val end = spEnd.selectedItemPosition + 1
+            if (start == store.dayStartHour && end == store.dayEndHour) return@onPick // 처음 표시될 때도 불림
+            if (end <= start) {
+                Toast.makeText(requireContext(), "끝 시각은 시작 시각보다 늦어야 해요", Toast.LENGTH_SHORT).show()
+                spStart.setSelection(store.dayStartHour)
+                spEnd.setSelection(store.dayEndHour - 1)
+                return@onPick
+            }
+            store.setDayHours(start, end)
+            showCheckTimes()
+            WaterAlarms.syncAll(appContext) // 확인 시각이 바뀌었으니 다시 예약
+        }
+        spStart.onItemSelectedListener = onDayPicked
+        spEnd.onItemSelectedListener = onDayPicked
+        showCheckTimes()
+
+        // 기준량: 100 / 250(한 컵) / 500mL 중 선택
+        view.findViewById<Spinner>(R.id.spBehind).apply {
+            adapter = options(BEHIND_OPTIONS.map { if (it == 250) "${it}mL (한 컵)" else "${it}mL" })
+            setSelection(BEHIND_OPTIONS.indexOf(store.behindMl).coerceAtLeast(0))
+            onItemSelectedListener = onPick { store.behindMl = BEHIND_OPTIONS[it] }
+        }
+
+        view.findViewById<MaterialSwitch>(R.id.swAlarm).apply {
+            isChecked = store.alarmOn
+            setOnCheckedChangeListener { _, on ->
+                if (on) askNotificationPermission()
+                store.alarmOn = on
+                WaterAlarms.syncAll(appContext)
             }
         }
     }

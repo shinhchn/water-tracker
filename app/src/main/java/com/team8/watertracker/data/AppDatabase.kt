@@ -8,13 +8,12 @@ import androidx.room.migration.Migration
 import androidx.sqlite.db.SupportSQLiteDatabase
 
 @Database(
-    entities = [WaterRecord::class, AlarmSetting::class, DayGoal::class, AppleGrant::class, OwnedAnimal::class],
-    version = 4,
+    entities = [WaterRecord::class, DayGoal::class, AppleGrant::class, OwnedAnimal::class],
+    version = 5,
     exportSchema = false,
 )
 abstract class AppDatabase : RoomDatabase() {
     abstract fun waterDao(): WaterDao
-    abstract fun alarmDao(): AlarmDao
     abstract fun forestDao(): ForestDao
 
     companion object {
@@ -24,7 +23,7 @@ abstract class AppDatabase : RoomDatabase() {
             instance ?: synchronized(this) {
                 instance ?: Room.databaseBuilder(
                     context.applicationContext, AppDatabase::class.java, "water_tracker.db"
-                ).addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4).build().also { instance = it }
+                ).addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5).build().also { instance = it }
             }
 
         /** v2: 숲용 day_goal 표 추가. 기존 물 기록·알림 설정은 그대로 유지 */
@@ -45,6 +44,13 @@ abstract class AppDatabase : RoomDatabase() {
                     "CREATE TABLE IF NOT EXISTS owned_animal (id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, " +
                         "kind TEXT NOT NULL, boughtDate TEXT NOT NULL, price INTEGER NOT NULL)"
                 )
+            }
+        }
+
+        /** v5: 시각별 알림 스위치 표 삭제 (알림 설정은 ProfileStore로 옮김) */
+        val MIGRATION_4_5 = object : Migration(4, 5) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("DROP TABLE IF EXISTS alarm_setting")
             }
         }
 

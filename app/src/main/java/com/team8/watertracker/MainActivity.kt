@@ -39,8 +39,8 @@ class MainActivity : AppCompatActivity() {
             if (ProfileStore(this).hasProfile()) show(HomeFragment())
             else bottomNav.selectedItemId = R.id.navSettings
 
-            // 물 알림: 켜 둔 알림 예약 (알림 권한은 설정 탭에서 알림을 켤 때 물어봄)
-            lifecycleScope.launch { WaterAlarms.syncAll(applicationContext) }
+            // 물 알림: 켜 두었으면 확인 시각 예약 (알림 권한은 설정 탭에서 알림을 켤 때 물어봄)
+            WaterAlarms.syncAll(applicationContext)
         }
 
         // 디버그용: 설정 탭 길게 누르기 → 가짜 기록 30일치. Android Studio ▶(디버그 빌드)에서만, 배포(release) 빌드엔 없음

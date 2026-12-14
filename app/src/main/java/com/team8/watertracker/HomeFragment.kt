@@ -252,8 +252,8 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
                     if (achieved) R.color.green_success else R.color.blue_primary,
                 )
                 percentView.setTextColor(primaryColor)
-                // 페이스: 8시~22시에 목표를 고르게 나눈 양과 비교 (8시 전이면 기본 응원 문구)
-                val paceMl = paceTarget(safeGoalMl, LocalTime.now())
+                // 페이스: 내 하루 구간에 목표를 고르게 나눈 양과 비교 (구간 시작 전이면 기본 응원 문구)
+                val paceMl = paceTarget(safeGoalMl, LocalTime.now(), profiles.dayStartHour, profiles.dayEndHour)
                 val number = NumberFormat.getIntegerInstance(Locale.getDefault())
                 encouragement.text = when {
                     achieved -> getString(R.string.home_encouragement_achieved)

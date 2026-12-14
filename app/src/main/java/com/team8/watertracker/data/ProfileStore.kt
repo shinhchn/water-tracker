@@ -3,6 +3,7 @@ package com.team8.watertracker.data
 import android.content.Context
 import androidx.core.content.edit
 import java.time.LocalDate
+import java.time.LocalTime
 
 data class Profile(
     val name: String,
@@ -48,6 +49,29 @@ class ProfileStore(context: Context) {
         return base + if (exercisedToday()) EXERCISE_BONUS_ML else 0
     }
 
+    // ---- 내 하루·알림 (프로필이 없어도 기본값으로 동작) ----
+
+    val dayStartHour: Int get() = prefs.getInt(KEY_DAY_START, DEFAULT_DAY_START)
+    val dayEndHour: Int get() = prefs.getInt(KEY_DAY_END, DEFAULT_DAY_END)
+
+    /** 내 하루 구간. 끝은 시작보다 늦게, 같은 날 안에서 (하루 기록이 자정에 바뀜) */
+    fun setDayHours(startHour: Int, endHour: Int) {
+        require(startHour in 0..22 && endHour in startHour + 1..23) { "잘못된 하루 구간: $startHour~$endHour" }
+        prefs.edit { putInt(KEY_DAY_START, startHour).putInt(KEY_DAY_END, endHour) }
+    }
+
+    /** 지금쯤 마셨어야 할 양 (오늘 목표를 내 하루 구간에 고르게) */
+    fun paceNow(now: LocalTime = LocalTime.now()): Int = paceTarget(todayGoal(), now, dayStartHour, dayEndHour)
+
+    /** 페이스보다 이만큼 이상 뒤처지면 알림 (BEHIND_OPTIONS 중 하나) */
+    var behindMl: Int
+        get() = prefs.getInt(KEY_BEHIND, DEFAULT_BEHIND_ML)
+        set(value) = prefs.edit { putInt(KEY_BEHIND, value) }
+
+    var alarmOn: Boolean
+        get() = prefs.getBoolean(KEY_ALARM_ON, true)
+        set(value) = prefs.edit { putBoolean(KEY_ALARM_ON, value) }
+
     fun save(profile: Profile) = prefs.edit {
         putString(KEY_NAME, profile.name)
         putInt(KEY_AGE, profile.age)
@@ -63,5 +87,13 @@ class ProfileStore(context: Context) {
         const val KEY_WEIGHT = "weightKg"
         const val KEY_GOAL = "goalMl"
         const val KEY_EXERCISE_DATE = "exerciseDate"
+        const val KEY_DAY_START = "dayStartHour"
+        const val KEY_DAY_END = "dayEndHour"
+        const val KEY_BEHIND = "behindMl"
+        const val KEY_ALARM_ON = "alarmOn"
     }
 }
+
+/** 알림 기준량 선택지. 0이나 아주 작은 값이면 확인할 때마다 알림이 와서 직접 입력 대신 고르게 함 */
+val BEHIND_OPTIONS = listOf(100, 250, 500)
+const val DEFAULT_BEHIND_ML = 250
